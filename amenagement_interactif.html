@@ -16,6 +16,7 @@
       --accent: #ec4899;
       --accent-hover: #db2777;
       --danger: #dc2626;
+      --success: #16a34a;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -77,7 +78,7 @@
     .btn-share:hover { background: var(--accent-hover); }
     .btn-danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
 
-    /* FLOOR SWITCHER (Segmented control) */
+    /* FLOOR SWITCHER */
     .floor-tabs {
       display: inline-flex;
       background: #f1f5f9;
@@ -104,7 +105,7 @@
     /* WORKSPACE */
     .workspace { display: flex; flex: 1; overflow: hidden; position: relative; }
     aside {
-      width: 335px;
+      width: 345px;
       background: var(--panel);
       border-right: 1px solid var(--border);
       display: flex;
@@ -127,7 +128,7 @@
     .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .preset-btn {
       text-align: left;
-      padding: 8px 10px;
+      padding: 7px 9px;
       border-radius: 7px;
       border: 1px solid var(--border);
       background: #f8fafc;
@@ -172,7 +173,6 @@
       max-width: 95vw;
       height: auto;
       user-select: none;
-      /* Permet le scroll et le pinch-zoom naturel sur le fond du plan */
       touch-action: pan-x pan-y pinch-zoom;
     }
     .plan-card svg.ruler-active {
@@ -180,7 +180,6 @@
     }
     .duplex-mode .plan-card svg { width: 510px; }
 
-    /* Les meubles bloquent le scroll quand on les touche pour être déplacés au doigt sans bouger la page */
     .furniture-item {
       cursor: grab;
       touch-action: none;
@@ -191,20 +190,20 @@
       stroke-width: 3.5 !important;
     }
 
-    /* FLOATING ACTION BAR POUR MEUBLE SÉLECTIONNÉ (Idéal Mobile & Desktop) */
+    /* FLOATING ACTION BAR POUR MEUBLE SÉLECTIONNÉ */
     .floating-selection-bar {
       position: absolute;
       bottom: 44px;
       left: 50%;
       transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.94);
+      background: rgba(15, 23, 42, 0.95);
       color: #fff;
       padding: 7px 10px;
       border-radius: 12px;
       display: none;
       align-items: center;
       gap: 6px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      box-shadow: 0 10px 25px rgba(0,0,0,0.28);
       z-index: 25;
       max-width: 96vw;
       flex-wrap: wrap;
@@ -213,15 +212,15 @@
     .floating-selection-bar .sel-title {
       font-size: 12px;
       font-weight: 700;
-      padding: 0 6px;
+      padding: 0 5px;
       color: #38bdf8;
       white-space: nowrap;
     }
     .floating-selection-bar .f-btn {
       background: rgba(255,255,255,0.14);
-      border: 1px solid rgba(255,255,255,0.2);
+      border: 1px solid rgba(255,255,255,0.22);
       color: #fff;
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 7px;
       font-size: 12px;
       font-weight: 600;
@@ -247,9 +246,7 @@
     }
 
     /* BARRE DE NAVIGATION BASSE MOBILE */
-    .mobile-bottom-nav {
-      display: none;
-    }
+    .mobile-bottom-nav { display: none; }
     .drawer-backdrop {
       display: none;
       position: fixed;
@@ -273,7 +270,7 @@
       display: none;
       z-index: 300;
       text-align: center;
-      max-width: 90vw;
+      max-width: 92vw;
     }
 
     .modal-backdrop {
@@ -287,57 +284,58 @@
     }
     .modal {
       background: #fff;
-      border-radius: 12px;
-      width: 680px;
+      border-radius: 14px;
+      width: 560px;
       max-width: 94vw;
       max-height: 88vh;
       overflow-y: auto;
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
       box-shadow: 0 12px 32px rgba(0,0,0,0.25);
     }
-    .modal textarea {
+    .share-card {
+      background: #fdf2f8;
+      border: 1px solid #fbcfe8;
+      border-radius: 10px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .share-url-box {
       width: 100%;
-      height: 220px;
+      padding: 8px 10px;
+      border: 1px solid #f9a8d4;
+      border-radius: 6px;
+      background: #fff;
       font-family: Consolas, monospace;
       font-size: 12px;
-      padding: 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
+      color: #0f172a;
     }
 
     /* OPTIMISATION MOBILE (< 860px) */
     @media (max-width: 860px) {
-      header {
-        padding: 8px 10px;
-        gap: 6px;
-      }
+      header { padding: 8px 10px; gap: 6px; }
       .brand h1 { font-size: 14px; }
       .brand span { display: none; }
       .desktop-only { display: none !important; }
 
-      .plans-container {
-        padding: 8px 6px 90px 6px;
-      }
-      .plan-card {
-        padding: 4px;
-        width: 100%;
-      }
+      .plans-container { padding: 8px 6px 96px 6px; }
+      .plan-card { padding: 4px; width: 100%; }
       .plan-card svg, .duplex-mode .plan-card svg {
         width: 100%;
         max-width: 100%;
       }
 
-      /* Tiroir coulissant depuis le bas sur mobile */
       aside {
         position: fixed;
         left: 0;
         right: 0;
         bottom: 0;
         width: 100%;
-        max-height: 78dvh;
+        max-height: 80dvh;
         border-right: none;
         border-top: 1px solid var(--border);
         border-radius: 18px 18px 0 0;
@@ -346,9 +344,7 @@
         transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         padding: 14px 14px 28px 14px;
       }
-      aside.open {
-        transform: translateY(0%);
-      }
+      aside.open { transform: translateY(0%); }
       .drawer-header-mobile {
         display: flex;
         align-items: center;
@@ -356,22 +352,19 @@
         padding-bottom: 10px;
         border-bottom: 1px solid var(--border);
       }
-      .drawer-header-mobile h3 {
-        font-size: 15px;
-        font-weight: 700;
-      }
+      .drawer-header-mobile h3 { font-size: 15px; font-weight: 700; }
 
       .status-bar { display: none; }
 
       .floating-selection-bar {
         bottom: 66px;
-        width: 94vw;
+        width: 95vw;
         padding: 8px;
       }
 
       .mobile-bottom-nav {
         display: grid;
-        grid-template-columns: 1.2fr 1fr 1fr 1.2fr;
+        grid-template-columns: 1.15fr 1.1fr 0.9fr 1.25fr;
         gap: 6px;
         background: var(--panel);
         border-top: 1px solid var(--border);
@@ -428,8 +421,7 @@
       <button class="btn active desktop-only" id="toggle-portes" onclick="toggleLayer('portes')">Portes</button>
       <button class="btn desktop-only" id="btn-ruler" onclick="toggleRuler()">📏 Règle</button>
       <button class="btn" onclick="openOriginalModal()">🗺️ Plan</button>
-      <button class="btn btn-share desktop-only" onclick="shareLink()">🔗 Partager</button>
-      <button class="btn desktop-only" onclick="openJsonModal()">JSON</button>
+      <button class="btn btn-share" onclick="openShareModal()">💌 Partager le plan</button>
     </div>
   </header>
 
@@ -438,46 +430,63 @@
 
     <aside id="sidebar-drawer">
       <div class="drawer-header-mobile">
-        <h3>🛋️ Catalogue & Options</h3>
+        <h3>🛋️ Nos Meubles & Idées</h3>
         <button class="btn" onclick="toggleDrawer(false)">✕ Fermer</button>
       </div>
 
-      <!-- NOS MEUBLES PRIORITAIRES -->
+      <!-- INVENTAIRE COMPLET DE VOS 10 MEUBLES -->
       <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:8px; padding:10px;">
-        <div class="section-title" style="color:#be185d; margin-bottom:6px;">⭐ Nos Meubles à placer</div>
+        <div class="section-title" style="color:#be185d; margin-bottom:6px;">⭐ Nos 10 Meubles (Inventaire)</div>
         <div class="preset-grid">
           <button class="preset-btn" style="border-color:#f472b6; background:#fff;" onclick="addPreset('Lit 160×200', 160, 200, '4eme', '#93c5fd')">
-            <strong>🛏️ Lit 160×200</strong><small>160 × 200 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#f472b6; background:#fff;" onclick="addPreset('Lit 200×160', 200, 160, '4eme', '#93c5fd')">
-            <strong>🛏️ Lit 200×160</strong><small>200 × 160 cm</small>
+            <strong>🛏️ Lit 160×200</strong><small>Chambre (160×200)</small>
           </button>
           <button class="preset-btn" style="border-color:#c084fc; background:#fff;" onclick="addPreset('Mezzanine 140×200', 140, 200, '4eme', '#e9d5ff')">
-            <strong>🪜 Mezzanine (V)</strong><small>140 × 200 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#c084fc; background:#fff;" onclick="addPreset('Mezzanine 200×140', 200, 140, '4eme', '#e9d5ff')">
-            <strong>🪜 Mezzanine (H)</strong><small>200 × 140 cm</small>
+            <strong>🪜 Mezzanine</strong><small>140 × 200 cm</small>
           </button>
           <button class="preset-btn" style="border-color:#34d399; background:#fff;" onclick="addPreset('Bureau Gaming', 160, 80, '4eme', '#6ee7b7')">
-            <strong>🖥️ Bureau Gaming (H)</strong><small>160 × 80 cm</small>
+            <strong>🖥️ Bureau Gaming</strong><small>160 × 80 cm</small>
           </button>
-          <button class="preset-btn" style="border-color:#34d399; background:#fff;" onclick="addPreset('Bureau Gaming (V)', 80, 160, '4eme', '#6ee7b7')">
-            <strong>🖥️ Bureau Gaming (V)</strong><small>80 × 160 cm</small>
+          <button class="preset-btn" style="border-color:#60a5fa; background:#fff;" onclick="addPreset('Clic-clac 140×200', 140, 200, '3eme', '#bfdbfe')">
+            <strong>🛋️ Clic-clac</strong><small>140 × 200 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#fbbf24; background:#fff;" onclick="addPreset('Table 160×90 + 4 ch.', 160, 90, '3eme', '#fde68a')">
+            <strong>🍽️ Table + 4 chaises</strong><small>160 × 90 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#a78bfa; background:#fff;" onclick="addPreset('Armoire 120×40', 120, 40, '4eme', '#ddd6fe')">
+            <strong>🚪 Armoire 120×40</strong><small>120 × 40 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#f59e0b; background:#fff;" onclick="addPreset('Kallax 3×3 (112×40)', 112, 40, '3eme', '#fed7aa')">
+            <strong>📚 Kallax 3×3</strong><small>112 × 40 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#f59e0b; background:#fff;" onclick="addPreset('Kallax 2×2 (80×40)', 80, 40, '3eme', '#fed7aa')">
+            <strong>📙 Kallax 2×2</strong><small>80 × 40 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#fb923c; background:#fff;" onclick="addPreset('Étagère 1 (90×40)', 90, 40, '3eme', '#ffedd5')">
+            <strong>📚 Étagère 1</strong><small>90 × 40 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#fb923c; background:#fff;" onclick="addPreset('Étagère 2 (90×40)', 90, 40, '3eme', '#ffedd5')">
+            <strong>📚 Étagère 2</strong><small>90 × 40 cm</small>
           </button>
         </div>
-        <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px;">
+
+        <div class="section-title" style="color:#be185d; margin-top:10px; margin-bottom:5px;">✨ Propositions complètes (10 meubles)</div>
+        <div style="display:flex; flex-direction:column; gap:5px;">
           <button class="btn" style="width:100%; font-size:12px; background:#fff; border-color:#f9a8d4; color:#9d174d;" onclick="loadSuggestion(1)">
-            ✨ Idée 1 : Lit Ch.1 • Mezz+Bureau Ch.3
+            ✨ Idée 1 : Clic-clac au Séjour • Lit Ch.1 • Mezz+Bureau Ch.3
           </button>
           <button class="btn" style="width:100%; font-size:12px; background:#fff; border-color:#f9a8d4; color:#9d174d;" onclick="loadSuggestion(2)">
-            ✨ Idée 2 : Lit Ch.3 • Mezz Ch.2 • Bureau Ch.1
+            ✨ Idée 2 : Clic-clac en Ch.2 • Lit Ch.1 • Mezz+Bureau Ch.3
+          </button>
+          <button class="btn" style="width:100%; font-size:12px; background:#fff; border-color:#f9a8d4; color:#9d174d;" onclick="loadSuggestion(3)">
+            ✨ Idée 3 : Lit Ch.3 • Mezz Ch.2 • Bureau Ch.1 • Clic-clac Séjour
           </button>
         </div>
       </div>
 
       <!-- Inspecteur détaillé -->
       <div class="inspector" id="inspector-box" style="display:none;">
-        <div class="section-title" style="color:#0369a1;">Dimensions exactes du meuble</div>
+        <div class="section-title" style="color:#0369a1;">Dimensions & Étage du meuble</div>
         <div class="form-group" style="margin-bottom:8px;">
           <label>Nom du meuble</label>
           <input type="text" id="insp-name" oninput="updateSelectedFurniture()" />
@@ -510,8 +519,8 @@
           <div class="form-group">
             <label>Étage</label>
             <select id="insp-floor" onchange="updateSelectedFurniture()">
-              <option value="3eme">3ème Étage</option>
-              <option value="4eme">4ème Étage</option>
+              <option value="3eme">3ème Étage (Jour)</option>
+              <option value="4eme">4ème Étage (Nuit)</option>
             </select>
           </div>
         </div>
@@ -519,7 +528,7 @@
 
       <!-- Ajout sur-mesure -->
       <div>
-        <div class="section-title">Ajouter un meuble sur-mesure (cm)</div>
+        <div class="section-title">Ajouter un autre meuble sur-mesure (cm)</div>
         <div class="form-group" style="margin-bottom:8px;">
           <label>Nom</label>
           <input type="text" id="custom-name" value="Meuble sur-mesure" />
@@ -527,11 +536,11 @@
         <div class="form-row">
           <div class="form-group">
             <label>Largeur (cm)</label>
-            <input type="number" id="custom-w" value="140" />
+            <input type="number" id="custom-w" value="120" />
           </div>
           <div class="form-group">
             <label>Profondeur (cm)</label>
-            <input type="number" id="custom-h" value="80" />
+            <input type="number" id="custom-h" value="60" />
           </div>
         </div>
         <div class="form-row">
@@ -549,7 +558,7 @@
               <option value="#bfdbfe">Bleu Salon / Lit</option>
               <option value="#bbf7d0">Vert / Bureau</option>
               <option value="#ddd6fe">Violet / Dressing</option>
-              <option value="#fecdd3">Rose / Déco</option>
+              <option value="#fed7aa">Orange / Étagère</option>
               <option value="#e2e8f0">Gris Électroménager</option>
             </select>
           </div>
@@ -557,31 +566,10 @@
         <button class="btn btn-primary" style="width:100%;" onclick="addCustomFurniture()">+ Ajouter sur le plan</button>
       </div>
 
-      <!-- Catalogue 3e étage -->
+      <!-- Électroménager & Autres -->
       <div>
-        <div class="section-title">Catalogue 3ème Étage (Séjour / Cuisine)</div>
+        <div class="section-title">Électroménager & Compléments</div>
         <div class="preset-grid">
-          <button class="preset-btn" onclick="addPreset('Canapé 3 places', 220, 95, '3eme', '#bfdbfe')">
-            <strong>Canapé 3 places</strong><small>220 × 95 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Canapé d\'angle', 250, 160, '3eme', '#bfdbfe')">
-            <strong>Canapé d'angle</strong><small>250 × 160 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Table basse', 110, 60, '3eme', '#fde68a')">
-            <strong>Table basse</strong><small>110 × 60 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Meuble TV', 160, 45, '3eme', '#fde68a')">
-            <strong>Meuble TV</strong><small>160 × 45 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Table repas 6p', 160, 90, '3eme', '#fde68a')">
-            <strong>Table à manger 6p</strong><small>160 × 90 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Table ronde Ø110', 110, 110, '3eme', '#fde68a')">
-            <strong>Table ronde</strong><small>110 × 110 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Buffet / Biblio', 180, 40, '3eme', '#ddd6fe')">
-            <strong>Buffet / Biblio</strong><small>180 × 40 cm</small>
-          </button>
           <button class="preset-btn" onclick="addPreset('Réfrigérateur', 65, 65, '3eme', '#e2e8f0')">
             <strong>Réfrigérateur</strong><small>65 × 65 cm</small>
           </button>
@@ -591,43 +579,21 @@
           <button class="preset-btn" onclick="addPreset('Sèche-linge', 60, 60, '3eme', '#e2e8f0')">
             <strong>Sèche-linge</strong><small>60 × 60 cm</small>
           </button>
-        </div>
-      </div>
-
-      <!-- Catalogue 4e étage -->
-      <div>
-        <div class="section-title">Catalogue 4ème Étage (Chambres / Nuit)</div>
-        <div class="preset-grid">
-          <button class="preset-btn" onclick="addPreset('Lit Double 140x190', 140, 190, '4eme', '#bfdbfe')">
-            <strong>Lit Double 140</strong><small>140 × 190 cm</small>
+          <button class="preset-btn" onclick="addPreset('Table basse', 110, 60, '3eme', '#fde68a')">
+            <strong>Table basse</strong><small>110 × 60 cm</small>
           </button>
-          <button class="preset-btn" onclick="addPreset('Lit Simple 90x190', 90, 190, '4eme', '#bfdbfe')">
-            <strong>Lit Simple 90</strong><small>90 × 190 cm</small>
+          <button class="preset-btn" onclick="addPreset('Meuble TV', 140, 40, '3eme', '#fde68a')">
+            <strong>Meuble TV</strong><small>140 × 40 cm</small>
           </button>
           <button class="preset-btn" onclick="addPreset('Table de chevet', 45, 40, '4eme', '#fde68a')">
             <strong>Table de chevet</strong><small>45 × 40 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Dressing PAX 200', 200, 60, '4eme', '#ddd6fe')">
-            <strong>Dressing PAX 200</strong><small>200 × 60 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Dressing PAX 150', 150, 60, '4eme', '#ddd6fe')">
-            <strong>Dressing PAX 150</strong><small>150 × 60 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Armoire 100x60', 100, 60, '4eme', '#ddd6fe')">
-            <strong>Armoire 100</strong><small>100 × 60 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Commode', 100, 48, '4eme', '#fde68a')">
-            <strong>Commode</strong><small>100 × 48 cm</small>
-          </button>
-          <button class="preset-btn" onclick="addPreset('Bureau 120', 120, 60, '4eme', '#bbf7d0')">
-            <strong>Bureau 120</strong><small>120 × 60 cm</small>
           </button>
         </div>
       </div>
 
       <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border); display:flex; gap:8px;">
-        <button class="btn" style="flex:1;" onclick="openJsonModal()">⇄ JSON</button>
-        <button class="btn btn-danger" style="flex:1;" onclick="clearAllFurniture()">🗑️ Tout vider</button>
+        <button class="btn btn-share" style="flex:1.4;" onclick="openShareModal()">💌 Partager</button>
+        <button class="btn btn-danger" style="flex:1;" onclick="clearAllFurniture()">🗑️ Vider</button>
       </div>
     </aside>
 
@@ -959,19 +925,19 @@
         </div>
       </div>
 
-      <!-- Barre flottante d'actions rapides sur le meuble sélectionné (Mobile & Desktop) -->
+      <!-- Barre flottante d'actions rapides sur le meuble sélectionné -->
       <div class="floating-selection-bar" id="floating-sel-bar">
         <span class="sel-title" id="float-sel-name">Meuble</span>
-        <button class="f-btn" onclick="swapDimensionsSelected()" title="Inverser Largeur/Profondeur">⇄ Sens</button>
-        <button class="f-btn" onclick="rotateSelected(-45)">↺ -45°</button>
-        <button class="f-btn" onclick="rotateSelected(45)">↻ +45°</button>
-        <button class="f-btn" onclick="toggleDrawer(true)">✏️ Taille</button>
+        <button class="f-btn" onclick="swapDimensionsSelected()" title="Pivoter 90°">⇄ 90°</button>
+        <button class="f-btn" onclick="rotateSelected(45)">↻ 45°</button>
+        <button class="f-btn" onclick="switchFloorSelected()" id="float-btn-floor">⬆️ 4e</button>
+        <button class="f-btn" onclick="toggleDrawer(true)">✏️</button>
         <button class="f-btn f-btn-del" onclick="deleteSelected()">🗑️</button>
       </div>
 
       <div class="status-bar">
         <span id="coords-display">Curseur : X = 0 cm, Y = 0 cm</span>
-        <span id="ruler-status">💡 Glissez les meubles au doigt ou à la souris, puis cliquez sur « 🔗 Partager » !</span>
+        <span id="ruler-status">💡 Vos 10 meubles sont placés sur le 3e et le 4e étage ! Cliquez sur « 💌 Partager le plan » pour vous l'envoyer.</span>
       </div>
     </div>
   </div>
@@ -979,21 +945,62 @@
   <!-- Barre de navigation basse spéciale Mobile -->
   <nav class="mobile-bottom-nav">
     <button class="m-btn primary" onclick="toggleDrawer()">➕ Meubles</button>
-    <button class="m-btn" onclick="cycleSuggestions()">✨ Idées 1/2</button>
+    <button class="m-btn" onclick="cycleSuggestions()">✨ Idée 1/2/3</button>
     <button class="m-btn" id="m-btn-ruler" onclick="toggleRuler()">📏 Règle</button>
-    <button class="m-btn share" onclick="shareLink()">🔗 Partager</button>
+    <button class="m-btn share" onclick="openShareModal()">💌 Partager</button>
   </nav>
 
   <div class="toast" id="toast"></div>
+
+  <!-- MODAL DE PARTAGE COMPLET (LIEN + IMAGE PNG + WHATSAPP) -->
+  <div class="modal-backdrop" id="share-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:16px;">💌 Partager notre plan d'aménagement</h3>
+        <button class="btn" onclick="closeShareModal()">✕ Fermer</button>
+      </div>
+
+      <div class="share-card">
+        <strong style="font-size:13px; color:#9d174d;">1. 🔗 Lien interactif (pour voir et bouger les meubles)</strong>
+        <p style="font-size:12px; color:#475569;">
+          Ce lien contient la position exacte de tous vos meubles sur les 2 étages. Quand ta chérie (ou toi) clique dessus, son téléphone ouvre directement cet aménagement !
+        </p>
+        <input type="text" class="share-url-box" id="share-url-input" readonly onclick="this.select()" />
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-share" style="flex:1; padding:10px;" onclick="triggerNativeOrCopyShare()">
+            📲 Envoyer / Copier le lien
+          </button>
+          <button class="btn" style="flex:1; padding:10px; background:#25D366; color:#fff; border-color:#25D366; font-weight:600;" onclick="shareToWhatsApp()">
+            💬 Envoyer sur WhatsApp
+          </button>
+        </div>
+      </div>
+
+      <div class="share-card" style="background:#f0f9ff; border-color:#bae6fd;">
+        <strong style="font-size:13px; color:#0369a1;">2. 📸 Image PNG des 2 étages avec vos meubles</strong>
+        <p style="font-size:12px; color:#475569;">
+          Génère une image haute définition regroupant le 3ème et le 4ème étage côte à côte avec tous vos meubles pour l'enregistrer dans vos photos ou l'envoyer par message.
+        </p>
+        <button class="btn btn-primary" style="width:100%; padding:10px;" onclick="exportPlanAsPng()">
+          📸 Télécharger / Partager l'image du plan (PNG)
+        </button>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; padding-top:4px;">
+        <span style="font-size:11px; color:var(--muted);">Astuce : Chaque déplacement met à jour le lien automatiquement.</span>
+        <button class="btn" style="font-size:11px;" onclick="closeShareModal(); openJsonModal();">Mode JSON avancé</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal Import/Export JSON -->
   <div class="modal-backdrop" id="json-modal">
     <div class="modal">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="font-size:15px;">Configuration des Meubles (JSON en cm)</h3>
+        <h3 style="font-size:15px;">Configuration JSON</h3>
         <button class="btn" onclick="closeJsonModal()">✕ Fermer</button>
       </div>
-      <textarea id="json-textarea"></textarea>
+      <textarea id="json-textarea" style="width:100%; height:220px; font-family:monospace; font-size:12px; padding:8px;"></textarea>
       <div style="display:flex; justify-content:flex-end; gap:8px;">
         <button class="btn" onclick="copyJson()">Copier le JSON</button>
         <button class="btn btn-primary" onclick="applyJson()">Appliquer au plan</button>
@@ -1038,29 +1045,79 @@
       t.textContent = msg;
       t.style.display = 'block';
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3200);
+      window._toastTimer = setTimeout(() => { t.style.display = 'none'; }, 3400);
     }
 
-    function updateUrlHash() {
-      if (furniture.length === 0) {
-        history.replaceState(null, '', window.location.pathname);
-        return;
-      }
+    // Encodage compact et fiable dans ?p=... (ne se perd jamais dans WhatsApp/SMS et force le rechargement)
+    function encodeCompactPlan() {
+      const compact = furniture.map(f => [
+        f.name,
+        Math.round(f.x),
+        Math.round(f.y),
+        Math.round(f.w),
+        Math.round(f.h),
+        Math.round(f.rot || 0),
+        f.floor === '3eme' ? 3 : 4,
+        f.color || '#fde68a'
+      ]);
+      return btoa(encodeURIComponent(JSON.stringify(compact)));
+    }
+
+    function decodeCompactPlan(str) {
+      const parsed = JSON.parse(decodeURIComponent(atob(str)));
+      if (!Array.isArray(parsed)) return null;
+      // Supporte à la fois le format compact [name,x,y,w,h,rot,floorNum,color] et l'ancien format objet
+      return parsed.map((item, idx) => {
+        if (Array.isArray(item)) {
+          return {
+            id: 'f_' + idx + '_' + Date.now(),
+            name: item[0],
+            x: item[1],
+            y: item[2],
+            w: item[3],
+            h: item[4],
+            rot: item[5] || 0,
+            floor: item[6] === 3 ? '3eme' : '4eme',
+            color: item[7] || '#fde68a'
+          };
+        }
+        return item;
+      });
+    }
+
+    function getShareableUrl() {
+      const base = window.location.origin + window.location.pathname;
+      if (furniture.length === 0) return base;
+      return base + '?p=' + encodeCompactPlan();
+    }
+
+    function updateUrlState() {
       try {
-        const encoded = btoa(encodeURIComponent(JSON.stringify(furniture)));
-        history.replaceState(null, '', '#plan=' + encoded);
+        const url = getShareableUrl();
+        history.replaceState(null, '', url);
       } catch (e) {}
     }
 
-    function loadFromUrlHash() {
+    function loadFromUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const p = params.get('p');
+      if (p) {
+        try {
+          const list = decodeCompactPlan(p);
+          if (list && list.length > 0) {
+            furniture = list;
+            showToast('💌 Plan partagé chargé avec succès !');
+            return true;
+          }
+        } catch (e) {}
+      }
       const hash = window.location.hash || '';
       if (hash.startsWith('#plan=')) {
         try {
-          const encoded = hash.slice(6);
-          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
-          if (Array.isArray(decoded)) {
-            furniture = decoded;
-            showToast('✨ Aménagement partagé chargé !');
+          const list = decodeCompactPlan(hash.slice(6));
+          if (list && list.length > 0) {
+            furniture = list;
+            showToast('💌 Plan partagé chargé avec succès !');
             return true;
           }
         } catch (e) {}
@@ -1068,14 +1125,25 @@
       return false;
     }
 
-    async function shareLink() {
-      updateUrlHash();
-      const url = window.location.href;
-      if (navigator.share && isMobileScreen()) {
+    function openShareModal() {
+      toggleDrawer(false);
+      updateUrlState();
+      const input = document.getElementById('share-url-input');
+      input.value = getShareableUrl();
+      document.getElementById('share-modal').style.display = 'flex';
+    }
+
+    function closeShareModal() {
+      document.getElementById('share-modal').style.display = 'none';
+    }
+
+    async function triggerNativeOrCopyShare() {
+      const url = getShareableUrl();
+      if (navigator.share) {
         try {
           await navigator.share({
             title: 'Notre Appartement — 57 rue Louis Lumière',
-            text: 'Regarde cette disposition de meubles pour l\'appartement :',
+            text: 'Voici ma proposition d\'aménagement pour notre duplex :',
             url: url
           });
           return;
@@ -1085,11 +1153,83 @@
       }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(() => {
-          showToast('💌 Lien copié ! Envoie-le sur WhatsApp / SMS.');
-        }).catch(() => prompt('Copiez ce lien :', url));
+          showToast('✅ Lien copié ! Colle-le dans votre conversation.');
+        }).catch(() => {
+          const input = document.getElementById('share-url-input');
+          input.select();
+          document.execCommand('copy');
+          showToast('✅ Lien copié !');
+        });
       } else {
-        prompt('Copiez ce lien :', url);
+        const input = document.getElementById('share-url-input');
+        input.select();
+        document.execCommand('copy');
+        showToast('✅ Lien copié !');
       }
+    }
+
+    function shareToWhatsApp() {
+      const url = getShareableUrl();
+      const text = encodeURIComponent('🏡 Regarde ma proposition d\'aménagement pour notre duplex : ' + url);
+      window.open('https://wa.me/?text=' + text, '_blank');
+    }
+
+    // Export PNG haute résolution des 2 étages côte à côte avec tous les meubles
+    async function exportPlanAsPng() {
+      showToast('⏳ Génération de l\'image des 2 étages...');
+      const svg3 = document.getElementById('svg-3e');
+      const svg4 = document.getElementById('svg-4e');
+      const W = 825, H = 985;
+      const canvas = document.createElement('canvas');
+      canvas.width = W * 2 + 40;
+      canvas.height = H + 20;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      function drawSvgToCanvas(svgEl, offsetX) {
+        return new Promise((resolve) => {
+          const clone = svgEl.cloneNode(true);
+          clone.setAttribute('width', W);
+          clone.setAttribute('height', H);
+          const xml = new XMLSerializer().serializeToString(clone);
+          const blob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+          const domUrl = URL.createObjectURL(blob);
+          const img = new Image();
+          img.onload = () => {
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(offsetX, 10, W, H);
+            ctx.drawImage(img, offsetX, 10, W, H);
+            URL.revokeObjectURL(domUrl);
+            resolve();
+          };
+          img.onerror = () => resolve();
+          img.src = domUrl;
+        });
+      }
+
+      await drawSvgToCanvas(svg3, 10);
+      await drawSvgToCanvas(svg4, W + 30);
+
+      canvas.toBlob(async (blob) => {
+        if (!blob) return;
+        const file = new File([blob], 'plan-duplex-lumiere.png', { type: 'image/png' });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          try {
+            await navigator.share({
+              files: [file],
+              title: 'Plan Duplex — 57 rue Louis Lumière',
+              text: 'Lien interactif : ' + getShareableUrl()
+            });
+            return;
+          } catch (e) {}
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'plan-duplex-lumiere.png';
+        a.click();
+        showToast('📸 Image PNG téléchargée !');
+      }, 'image/png');
     }
 
     function renderFurniture() {
@@ -1103,7 +1243,7 @@
         g.setAttribute('class', 'furniture-item' + (item.id === selectedId ? ' selected' : ''));
         g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
 
-        // Zone tactile élargie invisible pour faciliter la prise au doigt sur mobile
+        // Zone tactile élargie
         const hitRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         hitRect.setAttribute('x', -8);
         hitRect.setAttribute('y', -8);
@@ -1112,7 +1252,40 @@
         hitRect.setAttribute('fill', 'transparent');
         g.appendChild(hitRect);
 
-        const isMezz = item.name.toLowerCase().includes('mezzanine');
+        const lower = item.name.toLowerCase();
+        const isMezz = lower.includes('mezzanine');
+        const isTableWithChairs = lower.includes('table') && lower.includes('ch');
+
+        // Si c'est la Table à manger avec ses 4 chaises, on dessine aussi les 4 chaises autour !
+        if (isTableWithChairs) {
+          const isHoriz = item.w >= item.h;
+          const chairPositions = isHoriz
+            ? [
+                { x: item.w * 0.18, y: -18, w: 42, h: 18 },
+                { x: item.w * 0.56, y: -18, w: 42, h: 18 },
+                { x: item.w * 0.18, y: item.h, w: 42, h: 18 },
+                { x: item.w * 0.56, y: item.h, w: 42, h: 18 }
+              ]
+            : [
+                { x: -18, y: item.h * 0.18, w: 18, h: 42 },
+                { x: -18, y: item.h * 0.56, w: 18, h: 42 },
+                { x: item.w, y: item.h * 0.18, w: 18, h: 42 },
+                { x: item.w, y: item.h * 0.56, w: 18, h: 42 }
+              ];
+          chairPositions.forEach(ch => {
+            const cRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            cRect.setAttribute('x', ch.x);
+            cRect.setAttribute('y', ch.y);
+            cRect.setAttribute('width', ch.w);
+            cRect.setAttribute('height', ch.h);
+            cRect.setAttribute('rx', '4');
+            cRect.setAttribute('fill', '#fef3c7');
+            cRect.setAttribute('stroke', '#b45309');
+            cRect.setAttribute('stroke-width', '1.3');
+            g.appendChild(cRect);
+          });
+        }
+
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         rect.setAttribute('class', 'furn-body');
         rect.setAttribute('width', item.w);
@@ -1136,9 +1309,9 @@
 
         const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         label.setAttribute('x', item.w / 2);
-        label.setAttribute('y', item.h / 2 - 3);
+        label.setAttribute('y', item.h / 2 - 2);
         label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('font-size', Math.min(14, Math.max(10, Math.min(item.w, item.h) / 5)));
+        label.setAttribute('font-size', Math.min(13, Math.max(9, Math.min(item.w, item.h) / 4.2)));
         label.setAttribute('font-weight', '700');
         label.setAttribute('fill', '#0f172a');
         label.textContent = item.name;
@@ -1146,9 +1319,9 @@
 
         const dims = document.createElementNS('http://www.w3.org/2000/svg', 'text');
         dims.setAttribute('x', item.w / 2);
-        dims.setAttribute('y', item.h / 2 + 12);
+        dims.setAttribute('y', item.h / 2 + 11);
         dims.setAttribute('text-anchor', 'middle');
-        dims.setAttribute('font-size', Math.min(11, Math.max(9, Math.min(item.w, item.h) / 6)));
+        dims.setAttribute('font-size', Math.min(11, Math.max(8, Math.min(item.w, item.h) / 5.2)));
         dims.setAttribute('fill', '#334155');
         dims.textContent = `${item.w}×${item.h} cm`;
         g.appendChild(dims);
@@ -1180,7 +1353,6 @@
           g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
           document.getElementById('insp-x').value = item.x;
           document.getElementById('insp-y').value = item.y;
-          document.getElementById('float-sel-name').textContent = `${item.name} (${item.w}×${item.h})`;
         });
 
         g.addEventListener('pointerup', (e) => {
@@ -1189,7 +1361,7 @@
           try { g.releasePointerCapture(e.pointerId); } catch (err) {}
           dragState = null;
           localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
-          updateUrlHash();
+          updateUrlState();
         });
 
         if (item.floor === '3eme') {
@@ -1200,7 +1372,7 @@
       });
 
       localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
-      updateUrlHash();
+      updateUrlState();
     }
 
     function getSvgPoint(svgId, evt) {
@@ -1218,8 +1390,8 @@
         name,
         w,
         h,
-        x: floor === '3eme' ? 400 : 300,
-        y: 450,
+        x: floor === '3eme' ? 420 : 300,
+        y: 440,
         rot: 0,
         floor,
         color
@@ -1233,7 +1405,7 @@
       }
       selectFurniture(item.id);
       renderFurniture();
-      showToast(`✅ ${name} ajouté sur le ${floor === '3eme' ? '3e' : '4e'} étage`);
+      showToast(`✅ ${name} ajouté (${floor === '3eme' ? '3e étage' : '4e étage'})`);
     }
 
     function addCustomFurniture() {
@@ -1259,6 +1431,7 @@
       box.style.display = 'block';
       floatBar.style.display = 'flex';
       document.getElementById('float-sel-name').textContent = `${item.name} (${item.w}×${item.h})`;
+      document.getElementById('float-btn-floor').textContent = item.floor === '3eme' ? '⬆️ Vers 4e' : '⬇️ Vers 3e';
       document.getElementById('insp-name').value = item.name;
       document.getElementById('insp-w').value = item.w;
       document.getElementById('insp-h').value = item.h;
@@ -1273,13 +1446,14 @@
       const item = furniture.find(f => f.id === selectedId);
       if (!item) return;
       item.name = document.getElementById('insp-name').value;
-      item.w = parseInt(document.getElementById('insp-w').value, 10) || 50;
-      item.h = parseInt(document.getElementById('insp-h').value, 10) || 50;
+      item.w = parseInt(document.getElementById('insp-w').value, 10) || 40;
+      item.h = parseInt(document.getElementById('insp-h').value, 10) || 40;
       item.x = parseInt(document.getElementById('insp-x').value, 10) || 0;
       item.y = parseInt(document.getElementById('insp-y').value, 10) || 0;
       item.rot = parseInt(document.getElementById('insp-rot').value, 10) || 0;
       item.floor = document.getElementById('insp-floor').value;
       document.getElementById('float-sel-name').textContent = `${item.name} (${item.w}×${item.h})`;
+      document.getElementById('float-btn-floor').textContent = item.floor === '3eme' ? '⬆️ Vers 4e' : '⬇️ Vers 3e';
       renderFurniture();
     }
 
@@ -1293,6 +1467,19 @@
       document.getElementById('insp-h').value = item.h;
       document.getElementById('float-sel-name').textContent = `${item.name} (${item.w}×${item.h})`;
       renderFurniture();
+    }
+
+    function switchFloorSelected() {
+      const item = furniture.find(f => f.id === selectedId);
+      if (!item) return;
+      item.floor = item.floor === '3eme' ? '4eme' : '3eme';
+      document.getElementById('insp-floor').value = item.floor;
+      document.getElementById('float-btn-floor').textContent = item.floor === '3eme' ? '⬆️ Vers 4e' : '⬇️ Vers 3e';
+      if (currentView !== 'duplex') {
+        setView(item.floor === '3eme' ? '3e' : '4e');
+      }
+      renderFurniture();
+      showToast(`Meuble déplacé au ${item.floor === '3eme' ? '3ème étage' : '4ème étage'}`);
     }
 
     function rotateSelected(delta) {
@@ -1310,7 +1497,7 @@
 
     function clearAllFurniture() {
       if (furniture.length === 0) return;
-      if (confirm('Vider tous les meubles placés sur le plan ?')) {
+      if (confirm('Vider tous les meubles du plan ?')) {
         furniture = [];
         selectFurniture(null);
         toggleDrawer(false);
@@ -1365,7 +1552,7 @@
       document.getElementById('svg-4e').classList.toggle('ruler-active', rulerMode);
       document.getElementById('ruler-layer-3eme').innerHTML = '';
       document.getElementById('ruler-layer-4eme').innerHTML = '';
-      showToast(rulerMode ? '📏 Mode Règle : Glissez votre doigt sur le plan pour mesurer' : 'Mode déplacement des meubles réactivé');
+      showToast(rulerMode ? '📏 Mode Règle : Glissez sur le plan pour mesurer' : 'Mode déplacement des meubles réactivé');
     }
 
     function setView(mode) {
@@ -1424,58 +1611,91 @@
       }
     }
 
-    const defaultFurniture = [
-      { id: 'f_lit_160', name: 'Lit 160×200', w: 200, h: 160, x: 476, y: 545, rot: 0, floor: '4eme', color: '#93c5fd' },
-      { id: 'f_mezz_140', name: 'Mezzanine 140×200', w: 140, h: 200, x: 4, y: 372, rot: 0, floor: '4eme', color: '#e9d5ff' },
-      { id: 'f_bureau_160', name: 'Bureau Gaming', w: 80, h: 160, x: 4, y: 580, rot: 0, floor: '4eme', color: '#6ee7b7' }
-    ];
+    // VOS 10 MEUBLES PRÉ-PLACÉS (3 propositions complètes)
+    function getPresetLayout(num) {
+      if (num === 1) {
+        // Idée 1 :
+        // 3e étage (Séjour) : Table 160x90 + 4 chaises, Clic-clac 140x200 contre mur Est, Kallax 3x3 (112x40) + Kallax 2x2 (80x40) contre cloison cuisine, 2 Étagères 90x40
+        // 4e étage : Lit 160x200 en Ch.1, Armoire 120x40 en Ch.2 (mur Nord 152cm), Mezzanine 140x200 + Bureau Gaming 160x80 en Ch.3 (mur Ouest 416cm)
+        return [
+          { id: 'f_table', name: 'Table 160×90 + 4 ch.', w: 160, h: 90, x: 350, y: 340, rot: 0, floor: '3eme', color: '#fde68a' },
+          { id: 'f_clic', name: 'Clic-clac 140×200', w: 140, h: 200, x: 530, y: 490, rot: 0, floor: '3eme', color: '#bfdbfe' },
+          { id: 'f_kal3', name: 'Kallax 3×3 (112×40)', w: 40, h: 112, x: 292, y: 360, rot: 0, floor: '3eme', color: '#fed7aa' },
+          { id: 'f_kal2', name: 'Kallax 2×2 (80×40)', w: 40, h: 80, x: 292, y: 480, rot: 0, floor: '3eme', color: '#fed7aa' },
+          { id: 'f_et1', name: 'Étagère 1 (90×40)', w: 40, h: 90, x: 632, y: 280, rot: 0, floor: '3eme', color: '#ffedd5' },
+          { id: 'f_et2', name: 'Étagère 2 (90×40)', w: 40, h: 90, x: 632, y: 375, rot: 0, floor: '3eme', color: '#ffedd5' },
+          { id: 'f_lit', name: 'Lit 160×200', w: 200, h: 160, x: 474, y: 545, rot: 0, floor: '4eme', color: '#93c5fd' },
+          { id: 'f_arm', name: 'Armoire 120×40', w: 120, h: 40, x: 235, y: 262, rot: 0, floor: '4eme', color: '#ddd6fe' },
+          { id: 'f_mezz', name: 'Mezzanine 140×200', w: 140, h: 200, x: 4, y: 372, rot: 0, floor: '4eme', color: '#e9d5ff' },
+          { id: 'f_bur', name: 'Bureau Gaming', w: 80, h: 160, x: 4, y: 580, rot: 0, floor: '4eme', color: '#6ee7b7' }
+        ];
+      } else if (num === 2) {
+        // Idée 2 :
+        // Clic-clac en Chambre 2 (salon gaming / chambre d'amis), grand séjour aéré avec Table + Kallax + Étagères
+        return [
+          { id: 'f_table', name: 'Table 160×90 + 4 ch.', w: 160, h: 90, x: 380, y: 380, rot: 0, floor: '3eme', color: '#fde68a' },
+          { id: 'f_kal3', name: 'Kallax 3×3 (112×40)', w: 40, h: 112, x: 292, y: 365, rot: 0, floor: '3eme', color: '#fed7aa' },
+          { id: 'f_et1', name: 'Étagère 1 (90×40)', w: 40, h: 90, x: 632, y: 310, rot: 0, floor: '3eme', color: '#ffedd5' },
+          { id: 'f_et2', name: 'Étagère 2 (90×40)', w: 40, h: 90, x: 632, y: 405, rot: 0, floor: '3eme', color: '#ffedd5' },
+          { id: 'f_lit', name: 'Lit 160×200', w: 200, h: 160, x: 474, y: 545, rot: 0, floor: '4eme', color: '#93c5fd' },
+          { id: 'f_arm', name: 'Armoire 120×40', w: 120, h: 40, x: 235, y: 262, rot: 0, floor: '4eme', color: '#ddd6fe' },
+          { id: 'f_clic', name: 'Clic-clac 140×200', w: 140, h: 200, x: 235, y: 360, rot: 0, floor: '4eme', color: '#bfdbfe' },
+          { id: 'f_kal2', name: 'Kallax 2×2 (80×40)', w: 40, h: 80, x: 422, y: 390, rot: 0, floor: '4eme', color: '#fed7aa' },
+          { id: 'f_mezz', name: 'Mezzanine 140×200', w: 140, h: 200, x: 4, y: 372, rot: 0, floor: '4eme', color: '#e9d5ff' },
+          { id: 'f_bur', name: 'Bureau Gaming', w: 80, h: 160, x: 4, y: 580, rot: 0, floor: '4eme', color: '#6ee7b7' }
+        ];
+      } else {
+        // Idée 3 :
+        // Lit 160x200 en Chambre 3, Mezzanine + Bureau Gaming en Chambre 2 (bureau sous ou à côté de la mezzanine), Chambre 1 dressing/bureau, Clic-clac + Table au Séjour
+        return [
+          { id: 'f_table', name: 'Table 160×90 + 4 ch.', w: 160, h: 90, x: 350, y: 340, rot: 0, floor: '3eme', color: '#fde68a' },
+          { id: 'f_clic', name: 'Clic-clac 140×200', w: 140, h: 200, x: 530, y: 490, rot: 0, floor: '3eme', color: '#bfdbfe' },
+          { id: 'f_kal3', name: 'Kallax 3×3 (112×40)', w: 40, h: 112, x: 292, y: 360, rot: 0, floor: '3eme', color: '#fed7aa' },
+          { id: 'f_kal2', name: 'Kallax 2×2 (80×40)', w: 40, h: 80, x: 292, y: 480, rot: 0, floor: '3eme', color: '#fed7aa' },
+          { id: 'f_lit', name: 'Lit 160×200', w: 200, h: 160, x: 4, y: 520, rot: 0, floor: '4eme', color: '#93c5fd' },
+          { id: 'f_mezz', name: 'Mezzanine 140×200', w: 140, h: 200, x: 235, y: 360, rot: 0, floor: '4eme', color: '#e9d5ff' },
+          { id: 'f_bur', name: 'Bureau Gaming', w: 80, h: 160, x: 590, y: 345, rot: 0, floor: '4eme', color: '#6ee7b7' },
+          { id: 'f_arm', name: 'Armoire 120×40', w: 40, h: 120, x: 632, y: 520, rot: 0, floor: '4eme', color: '#ddd6fe' },
+          { id: 'f_et1', name: 'Étagère 1 (90×40)', w: 40, h: 90, x: 476, y: 410, rot: 0, floor: '4eme', color: '#ffedd5' },
+          { id: 'f_et2', name: 'Étagère 2 (90×40)', w: 40, h: 90, x: 476, y: 505, rot: 0, floor: '4eme', color: '#ffedd5' }
+        ];
+      }
+    }
 
     function cycleSuggestions() {
-      currentSuggestion = currentSuggestion === 1 ? 2 : 1;
+      currentSuggestion = (currentSuggestion % 3) + 1;
       loadSuggestion(currentSuggestion);
     }
 
     function loadSuggestion(num) {
       currentSuggestion = num;
-      if (num === 1) {
-        furniture = [
-          { id: 'f_lit_160', name: 'Lit 160×200', w: 200, h: 160, x: 476, y: 545, rot: 0, floor: '4eme', color: '#93c5fd' },
-          { id: 'f_mezz_140', name: 'Mezzanine 140×200', w: 140, h: 200, x: 4, y: 372, rot: 0, floor: '4eme', color: '#e9d5ff' },
-          { id: 'f_bureau_160', name: 'Bureau Gaming', w: 80, h: 160, x: 4, y: 580, rot: 0, floor: '4eme', color: '#6ee7b7' }
-        ];
-        showToast('✨ Idée 1 : Lit 160 en Ch.1 • Mezzanine + Bureau Gaming en Ch.3');
-      } else {
-        furniture = [
-          { id: 'f_lit_160', name: 'Lit 160×200', w: 200, h: 160, x: 4, y: 520, rot: 0, floor: '4eme', color: '#93c5fd' },
-          { id: 'f_mezz_140', name: 'Mezzanine 140×200', w: 140, h: 200, x: 230, y: 365, rot: 0, floor: '4eme', color: '#e9d5ff' },
-          { id: 'f_bureau_160', name: 'Bureau Gaming', w: 80, h: 160, x: 592, y: 340, rot: 0, floor: '4eme', color: '#6ee7b7' }
-        ];
-        showToast('✨ Idée 2 : Lit 160 en Ch.3 • Mezzanine en Ch.2 • Bureau Gaming en Ch.1');
-      }
+      furniture = getPresetLayout(num);
+      const msgs = {
+        1: '✨ Idée 1 chargée (10 meubles) : Séjour Clic-clac + Table + Kallax • Ch.1 Lit 160 • Ch.3 Mezzanine + Bureau • Ch.2 Armoire',
+        2: '✨ Idée 2 chargée (10 meubles) : Clic-clac en Ch.2 • Lit 160 en Ch.1 • Mezzanine + Bureau en Ch.3 • Table au Séjour',
+        3: '✨ Idée 3 chargée (10 meubles) : Lit 160 en Ch.3 • Mezzanine en Ch.2 • Bureau + Armoire en Ch.1 • Clic-clac au Séjour'
+      };
+      showToast(msgs[num]);
       if (isMobileScreen()) {
         toggleDrawer(false);
-        setView('4e');
       }
       selectFurniture(null);
       renderFurniture();
     }
 
-    if (!loadFromUrlHash()) {
+    if (!loadFromUrl()) {
       const saved = localStorage.getItem('lumiere_duplex_furniture');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          furniture = (Array.isArray(parsed) && parsed.length > 0) ? parsed : defaultFurniture;
+          // Si l'utilisateur avait encore l'ancien test à 3 meubles, on charge désormais l'inventaire complet des 10 meubles !
+          furniture = (Array.isArray(parsed) && parsed.length >= 6) ? parsed : getPresetLayout(1);
         } catch (e) {
-          furniture = defaultFurniture;
+          furniture = getPresetLayout(1);
         }
       } else {
-        furniture = defaultFurniture;
+        furniture = getPresetLayout(1);
       }
-    }
-    // Sur mobile, afficher directement le 4ème étage en grand écran au démarrage
-    if (isMobileScreen()) {
-      setView('4e');
     }
     renderFurniture();
   </script>
