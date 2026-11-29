@@ -1,0 +1,220 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-85 -100 845 1040" width="100%" height="100%" style="background:#ffffff; font-family: 'Segoe UI', Arial, sans-serif;">
+  <defs>
+    <pattern id="grid10" width="10" height="10" patternUnits="userSpaceOnUse">
+      <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" stroke-width="0.4"/>
+    </pattern>
+    <pattern id="grid50" width="50" height="50" patternUnits="userSpaceOnUse">
+      <rect width="50" height="50" fill="url(#grid10)"/>
+      <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+    </pattern>
+    <pattern id="grid100" width="100" height="100" patternUnits="userSpaceOnUse">
+      <rect width="100" height="100" fill="url(#grid50)"/>
+      <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="placard-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.45"/>
+    </pattern>
+    <marker id="stair-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <!-- Titre -->
+  <g id="cartouche" transform="translate(0, -45)">
+    <text x="338" y="-22" text-anchor="middle" font-size="22" font-weight="bold" fill="#0f172a">3ème ÉTAGE — NIVEAU JOUR (42,50 m² hab. + 6,10 m² balcon)</text>
+    <text x="338" y="2" text-anchor="middle" font-size="13" fill="#475569">57 rue Louis Lumière, 75020 Paris — Cage C - N°H3302 (Échelle exacte : 1 unité = 1 cm)</text>
+  </g>
+
+  <!-- Grille centimétrique -->
+  <g id="calque-grille">
+    <rect x="0" y="0" width="676" height="860" fill="url(#grid100)" opacity="0.55"/>
+    <g font-size="10" fill="#64748b" text-anchor="middle">
+      <text x="0" y="-12">0</text><text x="100" y="-12">1m</text><text x="200" y="-12">2m</text>
+      <text x="300" y="-12">3m</text><text x="400" y="-12">4m</text><text x="500" y="-12">5m</text>
+      <text x="600" y="-12">6m</text><text x="676" y="-12">6.76m</text>
+    </g>
+    <g font-size="10" fill="#64748b" text-anchor="end">
+      <text x="-15" y="4">0</text><text x="-15" y="104">1m</text><text x="-15" y="204">2m</text>
+      <text x="-15" y="304">3m</text><text x="-15" y="404">4m</text><text x="-15" y="504">5m</text>
+      <text x="-15" y="604">6m</text><text x="-15" y="704">7m</text><text x="-15" y="804">8m</text>
+    </g>
+  </g>
+
+  <!-- SOLS DES PIÈCES -->
+  <g id="calque-sols">
+    <!-- Balcon 1 -->
+    <path d="M 90 726 L 273 655 L 403 655 L 586 726 L 586 765 L 515 808 L 161 808 L 90 765 Z" fill="#c7f2f6" stroke="#0891b2" stroke-width="1.5"/>
+
+    <!-- Salle d'eau / WC -->
+    <polygon points="37,0 228,0 228,218 0,218 0,95 37,95" fill="#dcf7f9" fill-opacity="0.8"/>
+
+    <!-- Buanderie -->
+    <polygon points="45,225 228,225 228,278 268,351 45,351" fill="#dcf7f9" fill-opacity="0.8"/>
+
+    <!-- Cuisine -->
+    <polygon points="0,358 287,358 287,650 273,650 90,721 0,721" fill="#dcf7f9" fill-opacity="0.8"/>
+
+    <!-- Séjour + Entrée -->
+    <polygon points="235,0 676,0 676,721 586,721 403,650 287,650 287,358 274,351 235,278" fill="#dcf7f9" fill-opacity="0.8"/>
+  </g>
+
+  <!-- GAINES TECHNIQUES, PLACARDS INTÉGRÉS, PLAN CUISINE, RADIATEURS & ESCALIER -->
+  <g id="calque-equipements" stroke="#64748b" stroke-width="1.2" fill="#ffffff">
+    <!-- Gaine Nord-Ouest Salle d'eau + retour cloison -->
+    <polygon points="0,0 37,0 37,95 0,95" fill="#f1f5f9"/>
+    <rect x="0" y="92" width="85" height="7" fill="#64748b"/>
+
+    <!-- Gaine Ouest Buanderie -->
+    <polygon points="0,225 38,238 45,351 0,351" fill="#f1f5f9"/>
+
+    <!-- Plan de travail en L de la Cuisine -->
+    <polygon points="0,358 175,358 175,418 60,418 60,721 0,721" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+
+    <!-- Radiateurs -->
+    <rect x="277" y="368" width="6" height="82" fill="#94a3b8"/>
+    <rect x="12" y="713" width="65" height="5" fill="#94a3b8"/>
+    <rect x="598" y="713" width="65" height="5" fill="#94a3b8"/>
+
+    <!-- Escalier & PLACARDS SOUS ESCALIER -->
+    <g id="escalier-3e" stroke="#64748b" stroke-width="1.1">
+      <rect x="380" y="0" width="296" height="193" fill="#d8f3f6"/>
+      <!-- Volée haute (x=380 à 587, y=0 à 93) -->
+      <line x1="380" y1="0" x2="380" y2="93"/>
+      <line x1="403" y1="0" x2="403" y2="93"/>
+      <line x1="426" y1="0" x2="426" y2="93"/>
+      <line x1="449" y1="0" x2="449" y2="93"/>
+      <line x1="472" y1="0" x2="472" y2="93"/>
+      <line x1="495" y1="0" x2="495" y2="93"/>
+      <line x1="518" y1="0" x2="518" y2="93"/>
+      <line x1="541" y1="0" x2="541" y2="93"/>
+      <line x1="564" y1="0" x2="564" y2="93"/>
+      <line x1="587" y1="0" x2="587" y2="93"/>
+      <!-- Quart tournant droite -->
+      <line x1="587" y1="93" x2="676" y2="40"/>
+      <line x1="587" y1="93" x2="676" y2="93"/>
+      <line x1="587" y1="93" x2="676" y2="145"/>
+      <line x1="587" y1="93" x2="625" y2="193"/>
+      <!-- Volée retour droite -->
+      <line x1="587" y1="100" x2="587" y2="193"/>
+      <line x1="564" y1="100" x2="564" y2="193"/>
+      <line x1="541" y1="100" x2="541" y2="193"/>
+      <!-- Limon central -->
+      <rect x="380" y="93" width="207" height="7" fill="#64748b"/>
+      <!-- Flèche de montée -->
+      <line x1="385" y1="46" x2="505" y2="46" stroke="#475569" stroke-width="1.5" marker-end="url(#stair-arrow)"/>
+
+      <!-- PLACARD 1 (Placard double sous escalier côté entrée : x=380..541, y=100..193) -->
+      <rect x="380" y="100" width="161" height="93" fill="#e2e8f0" fill-opacity="0.65"/>
+      <rect x="380" y="100" width="161" height="93" fill="url(#placard-hatch)"/>
+      <text x="460" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155" stroke="none">Placard sous escalier</text>
+
+      <!-- PLACARD 2 (Grand placard du renfoncement haut Séjour de 2,64 m de long : x=412..676, y=193..268 + petit placard gauche x=380..412) -->
+      <rect x="380" y="193" width="32" height="75" fill="#e2e8f0" fill-opacity="0.8"/>
+      <rect x="380" y="193" width="32" height="75" fill="url(#placard-hatch)"/>
+      <rect x="412" y="193" width="264" height="75" fill="#e2e8f0" fill-opacity="0.7" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,2"/>
+      <rect x="412" y="193" width="264" height="75" fill="url(#placard-hatch)"/>
+      <text x="544" y="242" text-anchor="middle" font-size="12" font-weight="bold" fill="#334155" stroke="none">Grand Placard Séjour (264 × 75 cm)</text>
+    </g>
+  </g>
+
+  <!-- MURS PORTEURS & CLOISONS -->
+  <g id="calque-murs" stroke="#6b7280" stroke-linecap="square">
+    <!-- Murs porteurs périphériques -->
+    <line x1="-10" y1="-10" x2="255" y2="-10" stroke-width="20"/>
+    <line x1="342" y1="-10" x2="686" y2="-10" stroke-width="20"/>
+    <line x1="-10" y1="-10" x2="-10" y2="731" stroke-width="20"/>
+    <line x1="686" y1="-10" x2="686" y2="731" stroke-width="20"/>
+
+    <!-- Piliers Sud Gauche (0..90) et Droite (586..676) à y=721 -->
+    <line x1="-10" y1="728" x2="90" y2="728" stroke-width="16"/>
+    <line x1="586" y1="728" x2="686" y2="728" stroke-width="16"/>
+
+    <!-- Façade loggia en pan coupé rentrant vers y=650 -->
+    <line x1="90" y1="721" x2="273" y2="650" stroke="#6b7280" stroke-width="8"/>
+    <line x1="273" y1="650" x2="403" y2="650" stroke="#6b7280" stroke-width="8"/>
+    <line x1="403" y1="650" x2="586" y2="721" stroke="#6b7280" stroke-width="8"/>
+
+    <!-- Cloisons intérieures -->
+    <line x1="231.5" y1="0" x2="231.5" y2="114" stroke-width="7"/>
+    <line x1="231.5" y1="188" x2="231.5" y2="221.5" stroke-width="7"/>
+    <line x1="0" y1="221.5" x2="231.5" y2="221.5" stroke-width="7"/>
+    <line x1="38" y1="221.5" x2="45" y2="354.5" stroke-width="7"/>
+    <line x1="231.5" y1="221.5" x2="231.5" y2="278" stroke-width="4"/>
+    <line x1="231.5" y1="278" x2="271" y2="354.5" stroke-width="4"/>
+
+    <!-- Cloison Buanderie / Cuisine avec PORTE BUANDERIE à droite (x=183..254) -->
+    <line x1="0" y1="354.5" x2="183" y2="354.5" stroke-width="7"/>
+    <line x1="254" y1="354.5" x2="287" y2="354.5" stroke-width="7"/>
+
+    <!-- Cloison verticale Cuisine / Séjour avec PORTE CUISINE en bas (y=570..642) -->
+    <line x1="287" y1="354.5" x2="287" y2="570" stroke-width="7"/>
+    <line x1="287" y1="642" x2="287" y2="652" stroke-width="10"/>
+
+    <!-- Cloison sous escalier (2.64 m : de x=412 à x=676 à y=193) + retour placard -->
+    <line x1="380" y1="193" x2="676" y2="193" stroke-width="7"/>
+    <line x1="412" y1="193" x2="412" y2="268" stroke-width="7"/>
+    <line x1="380" y1="268" x2="412" y2="268" stroke-width="7"/>
+  </g>
+
+  <!-- PORTES & DÉBATTEMENTS EXACTS -->
+  <g id="calque-portes" fill="none" stroke="#64748b" stroke-width="1.3">
+    <!-- 1. Porte d'entrée -->
+    <line x1="255" y1="0" x2="255" y2="87" stroke="#0284c7" stroke-width="2.2"/>
+    <path d="M 342 0 A 87 87 0 0 1 255 87" stroke="#0284c7" stroke-dasharray="4,3"/>
+
+    <!-- 2. Porte Salle d'eau (ouvre vers l'extérieur dans l'entrée) -->
+    <line x1="235" y1="188" x2="298" y2="148" stroke="#0284c7" stroke-width="2.2"/>
+    <path d="M 235 114 A 74 74 0 0 1 298 148" stroke="#0284c7" stroke-dasharray="4,3"/>
+
+    <!-- 3. Portes des Placards sous escalier (Séjour haut / Entrée) -->
+    <polyline points="380,100 362,122 380,142 362,165 380,185" stroke="#0284c7" stroke-width="1.8"/>
+    <line x1="380" y1="265" x2="352" y2="205" stroke="#0284c7" stroke-width="2"/>
+    <path d="M 380 196 A 69 69 0 0 0 352 205" stroke="#0284c7" stroke-dasharray="3,2"/>
+
+    <!-- 4. Porte Buanderie (en haut à droite de la cuisine, ouvre vers le bas dans la cuisine) -->
+    <line x1="254" y1="358" x2="242" y2="428" stroke="#0284c7" stroke-width="2.2"/>
+    <path d="M 183 358 A 71 71 0 0 0 242 428" stroke="#0284c7" stroke-dasharray="4,3"/>
+
+    <!-- 5. Porte Cuisine (en bas de la cloison verticale, ouvre vers la gauche dans la cuisine) -->
+    <line x1="287" y1="642" x2="225" y2="602" stroke="#0284c7" stroke-width="2.2"/>
+    <path d="M 287 570 A 72 72 0 0 0 225 602" stroke="#0284c7" stroke-dasharray="4,3"/>
+
+    <!-- 6 & 7. Portes-fenêtres Balcon -->
+    <path d="M 110 713 A 95 95 0 0 1 250 658" stroke="#94a3b8" stroke-dasharray="3,3"/>
+    <path d="M 426 658 A 95 95 0 0 1 566 713" stroke="#94a3b8" stroke-dasharray="3,3"/>
+  </g>
+
+  <!-- COTES ARCHITECTURALES ET LIBELLÉS DES PIÈCES -->
+  <g id="calque-cotes" font-size="14" fill="#1d4ed8" font-weight="600">
+    <text x="145" y="18" text-anchor="middle">1.91</text>
+    <text x="145" y="55" text-anchor="middle" fill="#0f172a" font-weight="bold">Wc</text>
+    <text x="125" y="145" text-anchor="middle" fill="#0f172a" font-weight="bold">Salle d'eau</text>
+    <text x="125" y="163" text-anchor="middle" fill="#475569" font-size="12" font-weight="normal">(4,60 m²)</text>
+    <text x="215" y="110" text-anchor="middle" transform="rotate(-90 215,110)">2.18</text>
+
+    <text x="298" y="18" text-anchor="middle">1.47</text>
+
+    <text x="145" y="242" text-anchor="middle">1.84</text>
+    <text x="150" y="292" text-anchor="middle" fill="#0f172a" font-weight="bold">Buanderie</text>
+    <text x="150" y="308" text-anchor="middle" fill="#475569" font-size="12" font-weight="normal">(2,50 m²)</text>
+    <text x="60" y="290" text-anchor="middle" transform="rotate(-90 60,290)">1.26</text>
+
+    <text x="140" y="376" text-anchor="middle">2.87</text>
+    <text x="16" y="545" text-anchor="middle" transform="rotate(-90 16,545)">3.63</text>
+    <text x="130" y="540" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="bold">Cuisine</text>
+    <text x="130" y="560" text-anchor="middle" fill="#475569" font-size="13" font-weight="normal">9,80 m²</text>
+    <text x="182" y="675" text-anchor="middle" transform="rotate(-21 182,675)">2.17</text>
+
+    <text x="544" y="214" text-anchor="middle">2.64</text>
+    <text x="660" y="485" text-anchor="middle" transform="rotate(-90 660,485)">5.28 (4.53 hors placard)</text>
+    <text x="455" y="455" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="bold">Séjour</text>
+    <text x="455" y="477" text-anchor="middle" fill="#475569" font-size="14" font-weight="normal">25,60 m²</text>
+    <text x="495" y="675" text-anchor="middle" transform="rotate(21 495,675)">2.17</text>
+
+    <text x="338" y="742" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="bold">Balcon</text>
+    <text x="338" y="760" text-anchor="middle" fill="#475569" font-size="12" font-weight="normal">6,10 m²</text>
+  </g>
+
+  <!-- CALQUE MEUBLES -->
+  <g id="calque-meubles"></g>
+</svg>

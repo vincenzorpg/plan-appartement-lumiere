@@ -1,0 +1,252 @@
+{
+  "metadata": {
+    "adresse": "57 rue Louis Lumière, 75020 Paris",
+    "reference": "Cage C - N°H3302 - Type T4 (Duplex 3ème / 4ème étage)",
+    "date_mesurage": "2026-03-02",
+    "unite": "cm",
+    "echelle_svg": "1 unité = 1 cm",
+    "orientation_plan": {
+      "origine": "Coin intérieur haut-gauche (Nord-Ouest) à (0, 0)",
+      "axe_x": "Gauche vers Droite (Ouest -> Est), largeur intérieure totale = 676 cm",
+      "axe_y": "Haut vers Bas (Nord -> Sud), hauteur murs latéraux = 721 cm (3e) / 786 cm (4e), loggia centrale rentrante de 71 cm vers le Nord"
+    },
+    "surfaces_officielles_m2": {
+      "habitable_totale": 86.40,
+      "annexe_totale": 12.20,
+      "surface_utile": 92.50,
+      "detail": {
+        "sejour": 25.60,
+        "cuisine": 9.80,
+        "chambre_1": 12.20,
+        "chambre_2": 9.90,
+        "chambre_3": 11.30,
+        "salle_d_eau_wc_3e": 4.60,
+        "buanderie_3e": 2.50,
+        "salle_de_bains_4e": 2.60,
+        "wc_4e": 1.50,
+        "debarras_4e": 1.40,
+        "degagement_4e": 4.10,
+        "cellier_4e": 0.90,
+        "balcon_1_3e": 6.10,
+        "balcon_2_4e": 6.10
+      }
+    }
+  },
+  "etages": {
+    "3eme": {
+      "nom": "3ème Étage (Niveau Jour : Entrée, Séjour, Cuisine, Buanderie, Salle d'eau/WC, Balcon 1)",
+      "dimensions_globales_cm": {
+        "largeur_interieure": 676,
+        "profondeur_murs_lateraux": 721,
+        "profondeur_centre_loggia": 650
+      },
+      "pieces": [
+        {
+          "id": "salle_d_eau_3e",
+          "nom": "Salle d'eau / WC",
+          "surface_m2": 4.60,
+          "polygone_cm": [[37,0], [228,0], [228,218], [0,218], [0,95], [37,95]],
+          "cotes_officielles_cm": {
+            "largeur_haut_hors_gaine": 191,
+            "largeur_bas_totale": 228,
+            "hauteur_droite": 218
+          },
+          "portes": [
+            { "id": "p_sde_3e", "mur": "est", "x": 235, "y_debut": 114, "y_fin": 188, "largeur_cm": 74, "charniere": "bas", "ouverture": "exterieur_entree" }
+          ]
+        },
+        {
+          "id": "buanderie_3e",
+          "nom": "Buanderie",
+          "surface_m2": 2.50,
+          "polygone_cm": [[45,225], [228,225], [228,278], [268,351], [45,351]],
+          "cotes_officielles_cm": {
+            "largeur_haut": 184,
+            "largeur_bas": 223,
+            "hauteur_gauche": 126
+          },
+          "portes": [
+            { "id": "p_buanderie_3e", "mur": "sud_vers_cuisine", "x_debut": 183, "x_fin": 254, "y": 355, "largeur_cm": 71, "charniere": "droite", "ouverture": "exterieur_dans_cuisine" }
+          ]
+        },
+        {
+          "id": "cuisine_3e",
+          "nom": "Cuisine",
+          "surface_m2": 9.80,
+          "polygone_cm": [[0,358], [287,358], [287,650], [273,650], [90,721], [0,721]],
+          "cotes_officielles_cm": {
+            "largeur_haut": 287,
+            "mur_gauche_vertical": 363,
+            "mur_droit_total_jusqu_a_loggia": 292,
+            "mur_droit_plein_hors_porte": 212,
+            "pan_coupe_loggia_balcon": 217
+          },
+          "equipements_fixes": [
+            { "type": "plan_cuisine_L", "description": "Plan de travail en L sur le mur gauche (363 cm) et retour mur Nord (175 cm à gauche de la porte buanderie)" },
+            { "type": "radiateur", "mur": "est_haut", "x": 277, "y": 368, "longueur_cm": 82 },
+            { "type": "radiateur", "mur": "sud_gauche", "x": 12, "y": 713, "longueur_cm": 65 }
+          ],
+          "portes": [
+            { "id": "p_cuisine_sejour", "mur": "est_bas_pres_balcon", "x": 287, "y_debut": 570, "y_fin": 642, "largeur_cm": 72, "charniere": "bas", "ouverture": "interieur_cuisine_gauche" },
+            { "id": "pf_cuisine_balcon", "mur": "pan_coupe_sud", "largeur_cm": 140, "ouverture": "interieur_cuisine" }
+          ]
+        },
+        {
+          "id": "sejour_3e",
+          "nom": "Séjour & Entrée",
+          "surface_m2": 25.60,
+          "polygone_cm": [[235,0], [676,0], [676,721], [586,721], [403,650], [287,650], [287,358], [274,351], [235,278]],
+          "cotes_officielles_cm": {
+            "largeur_entree": 147,
+            "placard_nord_sejour_longueur": 264,
+            "placard_nord_sejour_profondeur": 75,
+            "mur_droit_vertical_total": 528,
+            "mur_droit_vertical_libre_hors_placard": 453,
+            "largeur_sejour_entre_cuisine_et_mur_est": 389,
+            "mur_ouest_contre_cuisine_hors_porte": 212,
+            "vitrage_central_loggia": 130,
+            "pan_coupe_loggia_balcon": 217
+          },
+          "equipements_fixes": [
+            { "type": "escalier", "x": 380, "y": 0, "largeur": 296, "profondeur": 193, "note": "Montée par la volée Nord (gauche->droite) puis retour Sud" },
+            { "type": "placard_integre", "nom": "Placard double sous escalier (côté Entrée)", "x": 380, "y": 100, "largeur": 161, "profondeur": 93 },
+            { "type": "placard_integre", "nom": "Petit placard retour (côté Entrée/Séjour)", "x": 380, "y": 193, "largeur": 32, "profondeur": 75 },
+            { "type": "placard_integre", "nom": "Grand placard du renfoncement haut Séjour (2,64 m)", "x": 412, "y": 193, "largeur": 264, "profondeur": 75 },
+            { "type": "radiateur", "mur": "sud_droite", "x": 598, "y": 713, "longueur_cm": 65 }
+          ]
+        },
+        {
+          "id": "balcon_1_3e",
+          "nom": "Balcon 1 (Loggia rentrante)",
+          "surface_m2": 6.10,
+          "polygone_cm": [[90,726], [273,655], [403,655], [586,726], [586,765], [515,808], [161,808], [90,765]]
+        }
+      ]
+    },
+    "4eme": {
+      "nom": "4ème Étage (Niveau Nuit : 3 Chambres, Salle de bains, WC, Débarras, Cellier, Balcon 2)",
+      "dimensions_globales_cm": {
+        "largeur_interieure": 676,
+        "profondeur_murs_lateraux": 786,
+        "profondeur_centre_loggia": 715
+      },
+      "pieces": [
+        {
+          "id": "salle_de_bains_4e",
+          "nom": "Salle de bains",
+          "surface_m2": 2.60,
+          "polygone_cm": [[37,0], [208,0], [208,153], [37,153]],
+          "cotes_officielles_cm": { "largeur": 171, "hauteur": 153 },
+          "portes": [
+            { "id": "p_sdb_4e", "mur": "sud", "x_debut": 135, "x_fin": 203, "y": 153, "largeur_cm": 68, "charniere": "gauche", "ouverture": "interieur_sdb" }
+          ]
+        },
+        {
+          "id": "debarras_4e",
+          "nom": "Débarras",
+          "surface_m2": 1.40,
+          "polygone_cm": [[215,0], [304,0], [304,153], [215,153]],
+          "cotes_officielles_cm": { "largeur": 89, "profondeur": 153 },
+          "portes": [
+            { "id": "p_debarras_4e", "mur": "sud", "x_debut": 222, "x_fin": 290, "y": 160, "largeur_cm": 68, "charniere": "gauche", "ouverture": "exterieur_degagement" }
+          ]
+        },
+        {
+          "id": "wc_4e",
+          "nom": "WC",
+          "surface_m2": 1.50,
+          "polygone_cm": [[311,0], [411,0], [411,153], [311,153]],
+          "cotes_officielles_cm": { "largeur": 100, "profondeur": 152 },
+          "portes": [
+            { "id": "p_wc_4e", "mur": "sud", "x_debut": 325, "x_fin": 393, "y": 160, "largeur_cm": 68, "charniere": "gauche", "ouverture": "exterieur_degagement" }
+          ]
+        },
+        {
+          "id": "cellier_4e",
+          "nom": "Cellier",
+          "surface_m2": 0.90,
+          "polygone_cm": [[0,160], [103,160], [103,251], [0,251]],
+          "cotes_officielles_cm": { "largeur": 103, "hauteur_gauche": 90, "hauteur_droite": 91 },
+          "portes": [
+            { "id": "p_cellier_4e", "mur": "est", "x": 110, "y_debut": 168, "y_fin": 236, "largeur_cm": 68, "charniere": "haut", "ouverture": "exterieur_degagement" }
+          ]
+        },
+        {
+          "id": "degagement_4e",
+          "nom": "Dégagement",
+          "surface_m2": 4.10,
+          "polygone_cm": [[110,160], [561,160], [561,251], [110,251]],
+          "cotes_officielles_cm": { "longueur": 451, "largeur": 91 }
+        },
+        {
+          "id": "chambre_3_4e",
+          "nom": "Chambre 3 (Ouest)",
+          "surface_m2": 11.30,
+          "polygone_cm": [[54,258], [222,258], [222,573], [273,715], [90,786], [0,786], [0,370], [54,370]],
+          "cotes_officielles_cm": {
+            "largeur_haut_hors_gaine": 168,
+            "largeur_corps_principal": 222,
+            "largeur_bas_max_avant_loggia": 273,
+            "placard_integre_haut_gauche": { "x": 48, "y": 258, "largeur": 67, "profondeur": 105, "note": "Placard intégré en haut à gauche entre la gaine Ouest et le refend horizontal" },
+            "mur_gauche_vertical_sous_placard": 416,
+            "mur_droit_vertical": 315,
+            "pan_oblique_droit_vers_sud_est": 151,
+            "pan_coupe_loggia_balcon": 210
+          },
+          "equipements_fixes": [
+            { "type": "placard_integre", "nom": "Placard intégré Chambre 3 (haut-gauche)", "x": 48, "y": 258, "largeur": 67, "profondeur": 105 }
+          ],
+          "portes": [
+            { "id": "p_ch3_4e", "mur": "nord", "x_debut": 140, "x_fin": 215, "y": 258, "largeur_cm": 75, "charniere": "droite", "ouverture": "interieur_gauche" }
+          ]
+        },
+        {
+          "id": "chambre_2_4e",
+          "nom": "Chambre 2 (Centre)",
+          "surface_m2": 9.90,
+          "polygone_cm": [[230,258], [465,258], [465,573], [403,715], [273,715], [230,573]],
+          "cotes_officielles_cm": {
+            "largeur_principale": 235,
+            "mur_gauche_vertical": 315,
+            "mur_droit_vertical": 315,
+            "pans_obliques_resserrement_sud": 151,
+            "largeur_fenetre_sud": 130,
+            "profondeur_totale_nord_sud": 457
+          },
+          "portes": [
+            { "id": "p_ch2_4e", "mur": "nord", "x_debut": 382, "x_fin": 457, "y": 258, "largeur_cm": 75, "charniere": "droite", "ouverture": "interieur_gauche" }
+          ]
+        },
+        {
+          "id": "chambre_1_4e",
+          "nom": "Chambre 1 (Est)",
+          "surface_m2": 12.20,
+          "polygone_cm": [[473,258], [676,258], [676,786], [586,786], [403,715], [473,573]],
+          "cotes_officielles_cm": {
+            "placard_integre_nord_est": { "x": 551, "y": 258, "largeur": 125, "profondeur": 67, "note": "Placard intégré de 1,25 m en haut à droite de la Chambre 1" },
+            "largeur_corps_principal": 203,
+            "largeur_bas_max_avant_loggia": 273,
+            "mur_gauche_vertical": 315,
+            "pan_oblique_gauche_vers_sud_ouest": 158,
+            "mur_droit_vertical_total": 528,
+            "mur_droit_vertical_libre_hors_placard": 461,
+            "pan_coupe_loggia_balcon": 209
+          },
+          "equipements_fixes": [
+            { "type": "placard_integre", "nom": "Placard intégré Chambre 1 (125 cm)", "x": 551, "y": 258, "largeur": 125, "profondeur": 67 }
+          ],
+          "portes": [
+            { "id": "p_ch1_4e", "mur": "nord", "x_debut": 476, "x_fin": 548, "y": 258, "largeur_cm": 72, "charniere": "gauche", "ouverture": "interieur_droite" }
+          ]
+        },
+        {
+          "id": "balcon_2_4e",
+          "nom": "Balcon 2 (Loggia rentrante)",
+          "surface_m2": 6.10,
+          "polygone_cm": [[90,791], [273,720], [403,720], [586,791], [586,830], [515,873], [161,873], [90,830]]
+        }
+      ]
+    }
+  },
+  "meubles": []
+}

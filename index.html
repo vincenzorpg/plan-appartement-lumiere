@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notre Appartement — 57 rue Louis Lumière (Duplex T4)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --panel: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --accent: #ec4899;
+      --accent-hover: #db2777;
+      --danger: #dc2626;
+      --success: #16a34a;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+    .brand h1 { font-size: 16px; font-weight: 700; color: var(--text); }
+    .brand span { font-size: 12px; color: var(--muted); }
+    .toolbar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+    button, select, input { font-family: inherit; font-size: 13px; }
+    .btn {
+      padding: 6px 11px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      cursor: pointer;
+      font-weight: 500;
+      transition: all 0.15s;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .btn:hover { background: #f1f5f9; }
+    .btn.active, .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-share {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+    .btn-share:hover { background: var(--accent-hover); }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .btn-danger:hover { background: #fee2e2; }
+
+    .workspace { display: flex; flex: 1; overflow: hidden; position: relative; }
+    aside {
+      width: 335px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 14px;
+      gap: 15px;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 7px;
+    }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .preset-btn {
+      text-align: left;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      cursor: pointer;
+      font-size: 12px;
+      transition: all 0.12s;
+    }
+    .preset-btn:hover { border-color: var(--primary); background: #e0f2fe; }
+    .preset-btn strong { display: block; color: var(--text); font-size: 12px; }
+    .preset-btn small { color: var(--muted); font-size: 11px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 11px; color: var(--muted); font-weight: 600; }
+    .form-group input, .form-group select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 5px; }
+    .inspector { background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 8px; padding: 12px; }
+    .canvas-area { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .plans-container {
+      flex: 1;
+      display: flex;
+      gap: 16px;
+      padding: 16px;
+      overflow: auto;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .plan-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .plan-card svg {
+      width: 660px;
+      max-width: 92vw;
+      height: auto;
+      user-select: none;
+      touch-action: none;
+    }
+    .duplex-mode .plan-card svg { width: 520px; }
+    .furniture-item { cursor: grab; touch-action: none; }
+    .furniture-item:active { cursor: grabbing; }
+    .furniture-item.selected rect.furn-body {
+      stroke: #dc2626 !important;
+      stroke-width: 3 !important;
+    }
+    .status-bar {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 6px 16px;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .toast {
+      position: fixed;
+      bottom: 48px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      display: none;
+      z-index: 200;
+    }
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal {
+      background: #fff;
+      border-radius: 10px;
+      width: 680px;
+      max-width: 94vw;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+    }
+    .modal textarea {
+      width: 100%;
+      height: 260px;
+      font-family: Consolas, monospace;
+      font-size: 12px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+    }
+    @media (max-width: 900px) {
+      .workspace { flex-direction: column-reverse; }
+      aside {
+        width: 100%;
+        height: 40vh;
+        border-right: none;
+        border-top: 1px solid var(--border);
+      }
+      .duplex-mode .plan-card svg { width: 92vw; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>🏡 Notre Duplex — 57 rue Louis Lumière, Paris 20e</h1>
+      <span>T4 (3e & 4e étage) • 86,40 m² hab. + 12,20 m² balcons • Plan à l'échelle 1 cm</span>
+    </div>
+    <div class="toolbar">
+      <button class="btn active" id="view-duplex" onclick="setView('duplex')">Vue Duplex (3e + 4e)</button>
+      <button class="btn" id="view-3e" onclick="setView('3e')">3ème Étage</button>
+      <button class="btn" id="view-4e" onclick="setView('4e')">4ème Étage</button>
+      <span style="color:#cbd5e1">|</span>
+      <button class="btn active" id="toggle-grid" onclick="toggleLayer('grid')">Grille cm</button>
+      <button class="btn active" id="toggle-cotes" onclick="toggleLayer('cotes')">Cotes</button>
+      <button class="btn active" id="toggle-portes" onclick="toggleLayer('portes')">Portes</button>
+      <button class="btn" id="btn-ruler" onclick="toggleRuler()">📏 Règle</button>
+      <button class="btn" onclick="openOriginalModal()">🗺️ Plan officiel</button>
+      <span style="color:#cbd5e1">|</span>
+      <button class="btn btn-share" onclick="shareLink()">🔗 Partager mon aménagement</button>
+      <button class="btn" onclick="openJsonModal()">JSON</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside>
+      <!-- Inspecteur du meuble sélectionné -->
+      <div class="inspector" id="inspector-box" style="display:none;">
+        <div class="section-title" style="color:#0369a1;">Meuble sélectionné</div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Nom du meuble</label>
+          <input type="text" id="insp-name" oninput="updateSelectedFurniture()" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Largeur (cm)</label>
+            <input type="number" id="insp-w" min="10" max="600" oninput="updateSelectedFurniture()" />
+          </div>
+          <div class="form-group">
+            <label>Profondeur (cm)</label>
+            <input type="number" id="insp-h" min="10" max="600" oninput="updateSelectedFurniture()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Position X (cm)</label>
+            <input type="number" id="insp-x" oninput="updateSelectedFurniture()" />
+          </div>
+          <div class="form-group">
+            <label>Position Y (cm)</label>
+            <input type="number" id="insp-y" oninput="updateSelectedFurniture()" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Rotation (°)</label>
+            <input type="number" id="insp-rot" step="15" oninput="updateSelectedFurniture()" />
+          </div>
+          <div class="form-group">
+            <label>Étage</label>
+            <select id="insp-floor" onchange="updateSelectedFurniture()">
+              <option value="3eme">3ème Étage</option>
+              <option value="4eme">4ème Étage</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="btn" style="flex:1; justify-content:center;" onclick="rotateSelected(-90)">↺ -90°</button>
+          <button class="btn" style="flex:1; justify-content:center;" onclick="rotateSelected(45)">↻ +45°</button>
+          <button class="btn" style="flex:1; justify-content:center;" onclick="rotateSelected(90)">↻ +90°</button>
+          <button class="btn btn-danger" onclick="deleteSelected()">Suppr.</button>
+        </div>
+      </div>
+
+      <!-- Ajout sur-mesure -->
+      <div>
+        <div class="section-title">Ajouter un meuble sur-mesure (cm)</div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Nom</label>
+          <input type="text" id="custom-name" value="Meuble sur-mesure" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Largeur (cm)</label>
+            <input type="number" id="custom-w" value="140" />
+          </div>
+          <div class="form-group">
+            <label>Profondeur (cm)</label>
+            <input type="number" id="custom-h" value="80" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Étage cible</label>
+            <select id="custom-floor">
+              <option value="3eme">3ème Étage (Jour)</option>
+              <option value="4eme">4ème Étage (Nuit)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Couleur</label>
+            <select id="custom-color">
+              <option value="#fde68a">Bois clair / Chêne</option>
+              <option value="#bfdbfe">Bleu Salon / Lit</option>
+              <option value="#bbf7d0">Vert / Bureau</option>
+              <option value="#ddd6fe">Violet / Dressing</option>
+              <option value="#fecdd3">Rose / Déco</option>
+              <option value="#e2e8f0">Gris Électroménager</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="addCustomFurniture()">+ Ajouter sur le plan</button>
+      </div>
+
+      <!-- Catalogue 3e étage -->
+      <div>
+        <div class="section-title">Catalogue 3ème Étage (Séjour / Cuisine)</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="addPreset('Canapé 3 places', 220, 95, '3eme', '#bfdbfe')">
+            <strong>Canapé 3 places</strong><small>220 × 95 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Canapé d\'angle', 250, 160, '3eme', '#bfdbfe')">
+            <strong>Canapé d'angle</strong><small>250 × 160 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Table basse', 110, 60, '3eme', '#fde68a')">
+            <strong>Table basse</strong><small>110 × 60 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Meuble TV', 160, 45, '3eme', '#fde68a')">
+            <strong>Meuble TV</strong><small>160 × 45 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Table repas 6p', 160, 90, '3eme', '#fde68a')">
+            <strong>Table à manger 6p</strong><small>160 × 90 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Table ronde Ø110', 110, 110, '3eme', '#fde68a')">
+            <strong>Table ronde</strong><small>110 × 110 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Buffet / Biblio', 180, 40, '3eme', '#ddd6fe')">
+            <strong>Buffet / Biblio</strong><small>180 × 40 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Réfrigérateur', 65, 65, '3eme', '#e2e8f0')">
+            <strong>Réfrigérateur</strong><small>65 × 65 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Lave-linge', 60, 60, '3eme', '#e2e8f0')">
+            <strong>Lave-linge</strong><small>60 × 60 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Sèche-linge', 60, 60, '3eme', '#e2e8f0')">
+            <strong>Sèche-linge</strong><small>60 × 60 cm</small>
+          </button>
+        </div>
+      </div>
+
+      <!-- Catalogue 4e étage -->
+      <div>
+        <div class="section-title">Catalogue 4ème Étage (Chambres / Nuit)</div>
+        <div class="preset-grid">
+          <button class="preset-btn" onclick="addPreset('Lit Queen 160x200', 160, 200, '4eme', '#bfdbfe')">
+            <strong>Lit Queen Size</strong><small>160 × 200 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Lit Double 140x190', 140, 190, '4eme', '#bfdbfe')">
+            <strong>Lit Double 140</strong><small>140 × 190 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Lit Simple 90x190', 90, 190, '4eme', '#bfdbfe')">
+            <strong>Lit Simple 90</strong><small>90 × 190 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Table de chevet', 45, 40, '4eme', '#fde68a')">
+            <strong>Table de chevet</strong><small>45 × 40 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Dressing PAX 200', 200, 60, '4eme', '#ddd6fe')">
+            <strong>Dressing PAX 200</strong><small>200 × 60 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Dressing PAX 150', 150, 60, '4eme', '#ddd6fe')">
+            <strong>Dressing PAX 150</strong><small>150 × 60 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Armoire 100x60', 100, 60, '4eme', '#ddd6fe')">
+            <strong>Armoire 100</strong><small>100 × 60 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Commode', 100, 48, '4eme', '#fde68a')">
+            <strong>Commode</strong><small>100 × 48 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Bureau 120', 120, 60, '4eme', '#bbf7d0')">
+            <strong>Bureau 120</strong><small>120 × 60 cm</small>
+          </button>
+          <button class="preset-btn" onclick="addPreset('Grand Bureau 140', 140, 70, '4eme', '#bbf7d0')">
+            <strong>Bureau 140</strong><small>140 × 70 cm</small>
+          </button>
+        </div>
+      </div>
+
+      <div style="margin-top:auto; padding-top:8px; border-top:1px solid var(--border); display:flex; justify-content:space-between;">
+        <button class="btn btn-danger" style="width:100%; justify-content:center;" onclick="clearAllFurniture()">🗑️ Vider tous les meubles</button>
+      </div>
+    </aside>
+
+    <div class="canvas-area">
+      <div class="plans-container duplex-mode" id="plans-wrapper">
+        <!-- CARTE 3ÈME ÉTAGE -->
+        <div class="plan-card" id="card-3e">
+          <svg id="svg-3e" xmlns="http://www.w3.org/2000/svg" viewBox="-75 -85 825 940"
+               onpointermove="onSvgPointerMove(event, '3eme')"
+               onpointerdown="onSvgPointerDown(event, '3eme')"
+               onpointerup="onSvgPointerUp(event, '3eme')">
+            <defs>
+              <pattern id="g10-3" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" stroke-width="0.4"/>
+              </pattern>
+              <pattern id="g50-3" width="50" height="50" patternUnits="userSpaceOnUse">
+                <rect width="50" height="50" fill="url(#g10-3)"/>
+                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+              </pattern>
+              <pattern id="g100-3" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#g50-3)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+              </pattern>
+              <pattern id="p-hatch-3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.5"/>
+              </pattern>
+              <marker id="st-arr-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+            </defs>
+
+            <text x="338" y="-48" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">3ème ÉTAGE — Niveau Jour (42,50 m² + 6,10 m²)</text>
+            <text x="338" y="-28" text-anchor="middle" font-size="12" fill="#475569">Séjour (25,6 m²) • Cuisine (9,8 m²) • Salle d'eau/WC (4,6 m²) • Buanderie (2,5 m²)</text>
+
+            <g class="layer-grid">
+              <rect x="0" y="0" width="676" height="820" fill="url(#g100-3)" opacity="0.55"/>
+              <g font-size="10" fill="#64748b" text-anchor="middle">
+                <text x="0" y="-10">0</text><text x="100" y="-10">100</text><text x="200" y="-10">200</text>
+                <text x="300" y="-10">300</text><text x="400" y="-10">400</text><text x="500" y="-10">500</text>
+                <text x="600" y="-10">600</text><text x="676" y="-10">676</text>
+              </g>
+              <g font-size="10" fill="#64748b" text-anchor="end">
+                <text x="-14" y="4">0</text><text x="-14" y="104">100</text><text x="-14" y="204">200</text>
+                <text x="-14" y="304">300</text><text x="-14" y="404">400</text><text x="-14" y="504">500</text>
+                <text x="-14" y="604">600</text><text x="-14" y="704">700</text><text x="-14" y="804">800</text>
+              </g>
+            </g>
+
+            <!-- Sols -->
+            <g>
+              <path d="M 90 726 L 273 655 L 403 655 L 586 726 L 586 765 L 515 808 L 161 808 L 90 765 Z" fill="#c7f2f6" stroke="#0891b2" stroke-width="1.5"/>
+              <polygon points="37,0 228,0 228,218 0,218 0,95 37,95" fill="#dcf7f9" fill-opacity="0.8"/>
+              <polygon points="45,225 228,225 228,278 268,351 45,351" fill="#dcf7f9" fill-opacity="0.8"/>
+              <polygon points="0,358 287,358 287,650 273,650 90,721 0,721" fill="#dcf7f9" fill-opacity="0.8"/>
+              <polygon points="235,0 676,0 676,721 586,721 403,650 287,650 287,358 274,351 235,278" fill="#dcf7f9" fill-opacity="0.8"/>
+            </g>
+
+            <!-- Gaines, Placards, Plan cuisine L, Radiateurs & Escalier -->
+            <g stroke="#64748b" stroke-width="1.2" fill="#ffffff">
+              <polygon points="0,0 37,0 37,95 0,95" fill="#f1f5f9"/>
+              <rect x="0" y="92" width="85" height="7" fill="#64748b"/>
+              <polygon points="0,225 38,238 45,351 0,351" fill="#f1f5f9"/>
+              <polygon points="0,358 175,358 175,418 60,418 60,721 0,721" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
+              <rect x="277" y="368" width="6" height="82" fill="#94a3b8"/>
+              <rect x="12" y="713" width="65" height="5" fill="#94a3b8"/>
+              <rect x="598" y="713" width="65" height="5" fill="#94a3b8"/>
+              <g stroke="#64748b" stroke-width="1.1">
+                <rect x="380" y="0" width="296" height="193" fill="#d8f3f6"/>
+                <line x1="380" y1="0" x2="380" y2="93"/><line x1="403" y1="0" x2="403" y2="93"/>
+                <line x1="426" y1="0" x2="426" y2="93"/><line x1="449" y1="0" x2="449" y2="93"/>
+                <line x1="472" y1="0" x2="472" y2="93"/><line x1="495" y1="0" x2="495" y2="93"/>
+                <line x1="518" y1="0" x2="518" y2="93"/><line x1="541" y1="0" x2="541" y2="93"/>
+                <line x1="564" y1="0" x2="564" y2="93"/><line x1="587" y1="0" x2="587" y2="93"/>
+                <line x1="587" y1="93" x2="676" y2="40"/><line x1="587" y1="93" x2="676" y2="93"/>
+                <line x1="587" y1="93" x2="676" y2="145"/><line x1="587" y1="93" x2="625" y2="193"/>
+                <line x1="587" y1="100" x2="587" y2="193"/><line x1="564" y1="100" x2="564" y2="193"/>
+                <line x1="541" y1="100" x2="541" y2="193"/>
+                <rect x="380" y="93" width="207" height="7" fill="#64748b"/>
+                <line x1="385" y1="46" x2="505" y2="46" stroke="#475569" stroke-width="1.5" marker-end="url(#st-arr-3)"/>
+                <rect x="380" y="100" width="161" height="93" fill="#e2e8f0" fill-opacity="0.7"/>
+                <rect x="380" y="100" width="161" height="93" fill="url(#p-hatch-3)"/>
+                <text x="460" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155" stroke="none">Placard sous escalier</text>
+                <rect x="380" y="193" width="32" height="75" fill="#e2e8f0" fill-opacity="0.85"/>
+                <rect x="380" y="193" width="32" height="75" fill="url(#p-hatch-3)"/>
+                <rect x="412" y="193" width="264" height="75" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-dasharray="4,2"/>
+                <rect x="412" y="193" width="264" height="75" fill="url(#p-hatch-3)"/>
+                <text x="544" y="242" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155" stroke="none">Grand Placard Séjour (264×75 cm)</text>
+              </g>
+            </g>
+
+            <!-- Murs -->
+            <g stroke="#6b7280" stroke-linecap="square">
+              <line x1="-10" y1="-10" x2="255" y2="-10" stroke-width="20"/>
+              <line x1="342" y1="-10" x2="686" y2="-10" stroke-width="20"/>
+              <line x1="-10" y1="-10" x2="-10" y2="731" stroke-width="20"/>
+              <line x1="686" y1="-10" x2="686" y2="731" stroke-width="20"/>
+              <line x1="-10" y1="728" x2="90" y2="728" stroke-width="16"/>
+              <line x1="586" y1="728" x2="686" y2="728" stroke-width="16"/>
+              <line x1="90" y1="721" x2="273" y2="650" stroke-width="8"/>
+              <line x1="273" y1="650" x2="403" y2="650" stroke-width="8"/>
+              <line x1="403" y1="650" x2="586" y2="721" stroke-width="8"/>
+              <line x1="231.5" y1="0" x2="231.5" y2="114" stroke-width="7"/>
+              <line x1="231.5" y1="188" x2="231.5" y2="221.5" stroke-width="7"/>
+              <line x1="0" y1="221.5" x2="231.5" y2="221.5" stroke-width="7"/>
+              <line x1="38" y1="221.5" x2="45" y2="354.5" stroke-width="7"/>
+              <line x1="231.5" y1="221.5" x2="231.5" y2="278" stroke-width="4"/>
+              <line x1="231.5" y1="278" x2="271" y2="354.5" stroke-width="4"/>
+              <line x1="0" y1="354.5" x2="183" y2="354.5" stroke-width="7"/>
+              <line x1="254" y1="354.5" x2="287" y2="354.5" stroke-width="7"/>
+              <line x1="287" y1="354.5" x2="287" y2="570" stroke-width="7"/>
+              <line x1="287" y1="642" x2="287" y2="652" stroke-width="10"/>
+              <line x1="380" y1="193" x2="676" y2="193" stroke-width="7"/>
+              <line x1="412" y1="193" x2="412" y2="268" stroke-width="7"/>
+              <line x1="380" y1="268" x2="412" y2="268" stroke-width="7"/>
+            </g>
+
+            <!-- Portes -->
+            <g class="layer-portes" fill="none" stroke="#0284c7" stroke-width="1.5">
+              <line x1="255" y1="0" x2="255" y2="87" stroke-width="2.2"/><path d="M 342 0 A 87 87 0 0 1 255 87" stroke-dasharray="4,3"/>
+              <line x1="235" y1="188" x2="298" y2="148" stroke-width="2.2"/><path d="M 235 114 A 74 74 0 0 1 298 148" stroke-dasharray="4,3"/>
+              <polyline points="380,100 362,122 380,142 362,165 380,185" stroke="#0284c7" stroke-width="1.8"/>
+              <line x1="380" y1="265" x2="352" y2="205" stroke="#0284c7" stroke-width="1.8"/><path d="M 380 196 A 69 69 0 0 0 352 205" stroke="#0284c7" stroke-dasharray="3,2"/>
+              <line x1="254" y1="358" x2="242" y2="428" stroke-width="2.2"/><path d="M 183 358 A 71 71 0 0 0 242 428" stroke-dasharray="4,3"/>
+              <line x1="287" y1="642" x2="225" y2="602" stroke-width="2.2"/><path d="M 287 570 A 72 72 0 0 0 225 602" stroke-dasharray="4,3"/>
+              <path d="M 110 713 A 95 95 0 0 1 250 658" stroke="#94a3b8" stroke-dasharray="3,3"/>
+              <path d="M 426 658 A 95 95 0 0 1 566 713" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            </g>
+
+            <!-- Cotes -->
+            <g class="layer-cotes" font-size="14" fill="#1d4ed8" font-weight="600" style="pointer-events:none;">
+              <text x="145" y="18" text-anchor="middle">1.91</text>
+              <text x="145" y="55" text-anchor="middle" fill="#0f172a" font-weight="bold">Wc</text>
+              <text x="125" y="145" text-anchor="middle" fill="#0f172a" font-weight="bold">Salle d'eau (4,6m²)</text>
+              <text x="215" y="110" text-anchor="middle" transform="rotate(-90 215,110)">2.18</text>
+              <text x="298" y="18" text-anchor="middle">1.47</text>
+              <text x="145" y="242" text-anchor="middle">1.84</text>
+              <text x="150" y="295" text-anchor="middle" fill="#0f172a" font-weight="bold">Buanderie (2,5m²)</text>
+              <text x="60" y="290" text-anchor="middle" transform="rotate(-90 60,290)">1.26</text>
+              <text x="140" y="376" text-anchor="middle">2.87</text>
+              <text x="16" y="545" text-anchor="middle" transform="rotate(-90 16,545)">3.63</text>
+              <text x="130" y="540" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="bold">Cuisine</text>
+              <text x="130" y="560" text-anchor="middle" fill="#475569" font-size="12">9,80 m²</text>
+              <text x="182" y="675" text-anchor="middle" transform="rotate(-21 182,675)">2.17</text>
+              <text x="544" y="214" text-anchor="middle">2.64</text>
+              <text x="660" y="485" text-anchor="middle" transform="rotate(-90 660,485)">5.28 (4.53 libre)</text>
+              <text x="455" y="455" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="bold">Séjour</text>
+              <text x="455" y="477" text-anchor="middle" fill="#475569" font-size="13">25,60 m²</text>
+              <text x="495" y="675" text-anchor="middle" transform="rotate(21 495,675)">2.17</text>
+              <text x="338" y="750" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="bold">Balcon (6,10 m²)</text>
+            </g>
+
+            <g id="furniture-layer-3eme"></g>
+            <g id="ruler-layer-3eme" style="pointer-events:none;"></g>
+          </svg>
+        </div>
+
+        <!-- CARTE 4ÈME ÉTAGE -->
+        <div class="plan-card" id="card-4e">
+          <svg id="svg-4e" xmlns="http://www.w3.org/2000/svg" viewBox="-75 -85 825 985"
+               onpointermove="onSvgPointerMove(event, '4eme')"
+               onpointerdown="onSvgPointerDown(event, '4eme')"
+               onpointerup="onSvgPointerUp(event, '4eme')">
+            <defs>
+              <pattern id="g10-4" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="#e2e8f0" stroke-width="0.4"/>
+              </pattern>
+              <pattern id="g50-4" width="50" height="50" patternUnits="userSpaceOnUse">
+                <rect width="50" height="50" fill="url(#g10-4)"/>
+                <path d="M 50 0 L 0 0 0 50" fill="none" stroke="#cbd5e1" stroke-width="0.8"/>
+              </pattern>
+              <pattern id="g100-4" width="100" height="100" patternUnits="userSpaceOnUse">
+                <rect width="100" height="100" fill="url(#g50-4)"/>
+                <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
+              </pattern>
+              <pattern id="p-hatch-4" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.5"/>
+              </pattern>
+              <marker id="st-arr-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
+              </marker>
+            </defs>
+
+            <text x="338" y="-48" text-anchor="middle" font-size="20" font-weight="bold" fill="#0f172a">4ème ÉTAGE — Niveau Nuit (43,90 m² + 6,10 m²)</text>
+            <text x="338" y="-28" text-anchor="middle" font-size="12" fill="#475569">Ch.1 (12,2 m²) • Ch.2 (9,9 m²) • Ch.3 (11,3 m²) • SDB (2,6 m²) • WC (1,5 m²) • Débarras/Cellier</text>
+
+            <g class="layer-grid">
+              <rect x="0" y="0" width="676" height="880" fill="url(#g100-4)" opacity="0.55"/>
+              <g font-size="10" fill="#64748b" text-anchor="middle">
+                <text x="0" y="-10">0</text><text x="100" y="-10">100</text><text x="200" y="-10">200</text>
+                <text x="300" y="-10">300</text><text x="400" y="-10">400</text><text x="500" y="-10">500</text>
+                <text x="600" y="-10">600</text><text x="676" y="-10">676</text>
+              </g>
+              <g font-size="10" fill="#64748b" text-anchor="end">
+                <text x="-14" y="4">0</text><text x="-14" y="104">100</text><text x="-14" y="204">200</text>
+                <text x="-14" y="304">300</text><text x="-14" y="404">400</text><text x="-14" y="504">500</text>
+                <text x="-14" y="604">600</text><text x="-14" y="704">700</text><text x="-14" y="804">800</text>
+              </g>
+            </g>
+
+            <!-- Sols -->
+            <g>
+              <path d="M 90 791 L 273 720 L 403 720 L 586 791 L 586 830 L 515 873 L 161 873 L 90 830 Z" fill="#c7f2f6" stroke="#0891b2" stroke-width="1.5"/>
+              <rect x="37" y="0" width="171" height="153" fill="#dcf7f9" fill-opacity="0.8"/>
+              <rect x="215" y="0" width="89" height="153" fill="#dcf7f9" fill-opacity="0.8"/>
+              <rect x="311" y="0" width="100" height="153" fill="#dcf7f9" fill-opacity="0.8"/>
+              <rect x="0" y="160" width="103" height="91" fill="#dcf7f9" fill-opacity="0.8"/>
+              <rect x="110" y="160" width="451" height="91" fill="#dcf7f9" fill-opacity="0.8"/>
+              <polygon points="54,258 222,258 222,573 273,715 90,786 0,786 0,370 54,370" fill="#dcf7f9" fill-opacity="0.8"/>
+              <polygon points="230,258 465,258 465,573 403,715 273,715 230,573" fill="#dcf7f9" fill-opacity="0.8"/>
+              <polygon points="473,258 676,258 676,786 586,786 403,715 473,573" fill="#dcf7f9" fill-opacity="0.8"/>
+            </g>
+
+            <!-- Gaines, Placards, Radiateurs & Escalier -->
+            <g stroke="#94a3b8" stroke-width="1.2" fill="#ffffff">
+              <rect x="0" y="0" width="30" height="153" fill="#e0f2fe"/>
+              <polygon points="0,258 38,258 48,363 0,363" fill="#ffffff"/>
+              <polygon points="42,258 115,258 115,363 51,363" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-dasharray="3,2"/>
+              <polygon points="42,258 115,258 115,363 51,363" fill="url(#p-hatch-4)"/>
+              <text x="80" y="315" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155" stroke="none">Placard</text>
+              <rect x="551" y="258" width="125" height="67" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-dasharray="3,2"/>
+              <rect x="551" y="258" width="125" height="67" fill="url(#p-hatch-4)"/>
+              <text x="614" y="298" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155" stroke="none">Placard (125×67)</text>
+              <rect x="214" y="340" width="5" height="65" fill="#cbd5e1"/>
+              <line x1="238" y1="585" x2="268" y2="670" stroke="#cbd5e1" stroke-width="6"/>
+              <rect x="476" y="340" width="5" height="65" fill="#cbd5e1"/>
+              <g stroke="#94a3b8" stroke-width="1.1">
+                <rect x="418" y="65" width="258" height="186" fill="#d8f3f6"/>
+                <line x1="440" y1="65" x2="440" y2="155"/><line x1="463" y1="65" x2="463" y2="155"/>
+                <line x1="486" y1="65" x2="486" y2="155"/><line x1="509" y1="65" x2="509" y2="155"/>
+                <line x1="532" y1="65" x2="532" y2="155"/><line x1="555" y1="65" x2="555" y2="155"/>
+                <line x1="578" y1="65" x2="578" y2="155"/><line x1="601" y1="65" x2="601" y2="155"/>
+                <line x1="601" y1="155" x2="676" y2="105"/><line x1="601" y1="155" x2="676" y2="155"/>
+                <line x1="601" y1="155" x2="676" y2="205"/><line x1="601" y1="155" x2="635" y2="251"/>
+                <line x1="601" y1="160" x2="601" y2="251"/><line x1="578" y1="160" x2="578" y2="251"/>
+                <line x1="561" y1="160" x2="561" y2="251"/>
+                <rect x="418" y="155" width="183" height="5" fill="#ffffff"/>
+                <polyline points="430,110 635,110 635,205 562,205" fill="none" stroke="#64748b" stroke-width="1.4" marker-end="url(#st-arr-4)"/>
+              </g>
+            </g>
+
+            <!-- Murs -->
+            <g stroke="#b0b8c4" stroke-linecap="square">
+              <line x1="-10" y1="-10" x2="418" y2="-10" stroke-width="20"/>
+              <line x1="418" y1="55" x2="686" y2="55" stroke-width="20"/>
+              <line x1="-10" y1="-10" x2="-10" y2="796" stroke-width="20"/>
+              <line x1="686" y1="55" x2="686" y2="796" stroke-width="20"/>
+              <line x1="-10" y1="793" x2="90" y2="793" stroke-width="16"/>
+              <line x1="586" y1="793" x2="686" y2="793" stroke-width="16"/>
+              <line x1="90" y1="786" x2="273" y2="715" stroke-width="8"/>
+              <line x1="273" y1="715" x2="403" y2="715" stroke-width="8"/>
+              <line x1="403" y1="715" x2="586" y2="786" stroke-width="8"/>
+              <line x1="33.5" y1="0" x2="33.5" y2="156.5" stroke-width="7"/>
+              <line x1="211.5" y1="0" x2="211.5" y2="156.5" stroke-width="7"/>
+              <line x1="307.5" y1="0" x2="307.5" y2="156.5" stroke-width="7"/>
+              <line x1="414.5" y1="0" x2="414.5" y2="156.5" stroke-width="7"/>
+              <line x1="0" y1="156.5" x2="135" y2="156.5" stroke-width="7"/>
+              <line x1="203" y1="156.5" x2="222" y2="156.5" stroke-width="7"/>
+              <line x1="290" y1="156.5" x2="325" y2="156.5" stroke-width="7"/>
+              <line x1="393" y1="156.5" x2="414.5" y2="156.5" stroke-width="7"/>
+              <line x1="106.5" y1="156.5" x2="106.5" y2="168" stroke-width="7"/>
+              <line x1="106.5" y1="236" x2="106.5" y2="254.5" stroke-width="7"/>
+              <line x1="0" y1="254.5" x2="140" y2="254.5" stroke-width="7"/>
+              <line x1="215" y1="254.5" x2="382" y2="254.5" stroke-width="7"/>
+              <line x1="457" y1="254.5" x2="476" y2="254.5" stroke-width="7"/>
+              <line x1="548" y1="254.5" x2="676" y2="254.5" stroke-width="7"/>
+              <line x1="42" y1="254.5" x2="51" y2="366.5" stroke-width="7"/>
+              <line x1="0" y1="366.5" x2="115" y2="366.5" stroke-width="7"/>
+              <line x1="551" y1="254.5" x2="551" y2="325" stroke-width="7"/>
+              <line x1="226" y1="254.5" x2="226" y2="573" stroke-width="7"/>
+              <line x1="226" y1="573" x2="273" y2="715" stroke-width="7"/>
+              <line x1="469" y1="254.5" x2="469" y2="573" stroke-width="7"/>
+              <line x1="469" y1="573" x2="403" y2="715" stroke-width="7"/>
+            </g>
+
+            <!-- Portes -->
+            <g class="layer-portes" fill="none" stroke="#0284c7" stroke-width="1.5">
+              <line x1="135" y1="153" x2="195" y2="120" stroke-width="2"/><path d="M 203 153 A 68 68 0 0 0 195 120" stroke-dasharray="4,3"/>
+              <line x1="222" y1="160" x2="282" y2="193" stroke-width="2"/><path d="M 290 160 A 68 68 0 0 1 282 193" stroke-dasharray="4,3"/>
+              <line x1="325" y1="160" x2="385" y2="193" stroke-width="2"/><path d="M 393 160 A 68 68 0 0 1 385 193" stroke-dasharray="4,3"/>
+              <line x1="110" y1="168" x2="143" y2="228" stroke-width="2"/><path d="M 110 236 A 68 68 0 0 0 143 228" stroke-dasharray="4,3"/>
+              <line x1="215" y1="258" x2="152" y2="298" stroke-width="2"/><path d="M 140 258 A 75 75 0 0 0 152 298" stroke-dasharray="4,3"/>
+              <line x1="457" y1="258" x2="394" y2="298" stroke-width="2"/><path d="M 382 258 A 75 75 0 0 0 394 298" stroke-dasharray="4,3"/>
+              <line x1="476" y1="258" x2="536" y2="298" stroke-width="2"/><path d="M 548 258 A 72 72 0 0 1 536 298" stroke-dasharray="4,3"/>
+              <path d="M 110 778 A 95 95 0 0 1 250 723" stroke="#94a3b8" stroke-dasharray="3,3"/>
+              <path d="M 280 715 A 55 55 0 0 1 338 665" stroke="#94a3b8" stroke-dasharray="3,3"/>
+              <path d="M 396 715 A 55 55 0 0 0 338 665" stroke="#94a3b8" stroke-dasharray="3,3"/>
+              <path d="M 426 723 A 95 95 0 0 1 566 778" stroke="#94a3b8" stroke-dasharray="3,3"/>
+            </g>
+
+            <!-- Cotes -->
+            <g class="layer-cotes" font-size="13" fill="#1d4ed8" font-weight="600" style="pointer-events:none;">
+              <text x="122" y="18" text-anchor="middle">1.71</text>
+              <text x="122" y="42" text-anchor="middle" fill="#0f172a" font-weight="bold">Salle de bains</text>
+              <text x="52" y="82" text-anchor="middle" transform="rotate(-90 52,82)">1.53</text>
+              <text x="260" y="18" text-anchor="middle">0.89</text>
+              <text x="260" y="75" text-anchor="middle" fill="#0f172a" font-weight="bold">Débarras</text>
+              <text x="295" y="115" text-anchor="middle" transform="rotate(-90 295,115)">1.53</text>
+              <text x="360" y="75" text-anchor="middle" fill="#0f172a" font-weight="bold">Wc</text>
+              <text x="400" y="50" text-anchor="middle" transform="rotate(-90 400,50)">1.52</text>
+              <text x="360" y="145" text-anchor="middle">1.00</text>
+              <text x="51" y="176" text-anchor="middle">1.03</text>
+              <text x="51" y="218" text-anchor="middle" fill="#0f172a" font-weight="bold">Cellier</text>
+              <text x="14" y="205" text-anchor="middle" transform="rotate(-90 14,205)">0.90</text>
+              <text x="124" y="205" text-anchor="middle" transform="rotate(-90 124,205)">0.91</text>
+              <text x="325" y="176" text-anchor="middle">4.51</text>
+              <text x="325" y="215" text-anchor="middle" fill="#0f172a" font-weight="bold">Dégagement</text>
+              <text x="135" y="276" text-anchor="middle">1.68</text>
+              <text x="16" y="575" text-anchor="middle" transform="rotate(-90 16,575)">4.16</text>
+              <text x="242" y="425" text-anchor="middle" transform="rotate(-90 242,425)">3.15</text>
+              <text x="115" y="495" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="bold">Chambre 3</text>
+              <text x="115" y="515" text-anchor="middle" fill="#475569" font-size="12">11,30 m²</text>
+              <text x="182" y="742" text-anchor="middle" transform="rotate(-21 182,742)">2.10</text>
+              <text x="347" y="276" text-anchor="middle">2.35</text>
+              <text x="455" y="425" text-anchor="middle" transform="rotate(-90 455,425)">3.15</text>
+              <text x="347" y="495" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="bold">Chambre 2</text>
+              <text x="347" y="515" text-anchor="middle" fill="#475569" font-size="12">9,90 m²</text>
+              <text x="338" y="704" text-anchor="middle">1.30</text>
+              <text x="614" y="274" text-anchor="middle">1.25</text>
+              <text x="660" y="535" text-anchor="middle" transform="rotate(-90 660,535)">5.28 (4.61 libre)</text>
+              <text x="575" y="495" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="bold">Chambre 1</text>
+              <text x="575" y="515" text-anchor="middle" fill="#475569" font-size="12">12,20 m²</text>
+              <text x="495" y="742" text-anchor="middle" transform="rotate(21 495,742)">2.09</text>
+              <text x="338" y="815" text-anchor="middle" fill="#0f172a" font-size="14" font-weight="bold">Balcon 2 (6,10 m²)</text>
+            </g>
+
+            <g id="furniture-layer-4eme"></g>
+            <g id="ruler-layer-4eme" style="pointer-events:none;"></g>
+          </svg>
+        </div>
+      </div>
+
+      <div class="status-bar">
+        <span id="coords-display">Curseur : X = 0 cm, Y = 0 cm</span>
+        <span id="ruler-status">💡 Ajoutez des meubles depuis le catalogue puis cliquez sur « 🔗 Partager mon aménagement » pour envoyer le lien !</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- Modal Import/Export JSON -->
+  <div class="modal-backdrop" id="json-modal">
+    <div class="modal">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15px;">Configuration des Meubles (JSON en cm)</h3>
+        <button class="btn" onclick="closeJsonModal()">✕ Fermer</button>
+      </div>
+      <p style="font-size:12px; color:var(--muted);">
+        Copiez ce JSON ou utilisez directement le bouton rose « 🔗 Partager mon aménagement » en haut à droite pour envoyer un lien direct !
+      </p>
+      <textarea id="json-textarea"></textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="copyJson()">Copier le JSON</button>
+        <button class="btn btn-primary" onclick="applyJson()">Appliquer ce JSON au plan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Plan Officiel -->
+  <div class="modal-backdrop" id="orig-modal">
+    <div class="modal" style="width:960px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15px;">Plan Officiel & Tableau des Surfaces — 57 rue Louis Lumière</h3>
+        <button class="btn" onclick="document.getElementById('orig-modal').style.display='none'">✕ Fermer</button>
+      </div>
+      <img src="Plan logement.jpg" alt="Plan officiel" style="width:100%; height:auto; border-radius:6px; border:1px solid var(--border);" />
+    </div>
+  </div>
+
+  <script>
+    let furniture = [];
+    let selectedId = null;
+    let dragState = null;
+    let rulerMode = false;
+    let rulerStart = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function updateUrlHash() {
+      if (furniture.length === 0) {
+        history.replaceState(null, '', window.location.pathname);
+        return;
+      }
+      try {
+        const encoded = btoa(encodeURIComponent(JSON.stringify(furniture)));
+        history.replaceState(null, '', '#plan=' + encoded);
+      } catch (e) {}
+    }
+
+    function loadFromUrlHash() {
+      const hash = window.location.hash || '';
+      if (hash.startsWith('#plan=')) {
+        try {
+          const encoded = hash.slice(6);
+          const decoded = JSON.parse(decodeURIComponent(atob(encoded)));
+          if (Array.isArray(decoded)) {
+            furniture = decoded;
+            showToast('✨ Aménagement partagé chargé avec succès !');
+            return true;
+          }
+        } catch (e) {}
+      }
+      return false;
+    }
+
+    function shareLink() {
+      updateUrlHash();
+      const url = window.location.href;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(() => {
+          showToast('💌 Lien copié ! Tu peux l\'envoyer directement sur WhatsApp / SMS.');
+        }).catch(() => prompt('Copiez ce lien pour partager votre aménagement :', url));
+      } else {
+        prompt('Copiez ce lien pour partager votre aménagement :', url);
+      }
+    }
+
+    function renderFurniture() {
+      const layer3 = document.getElementById('furniture-layer-3eme');
+      const layer4 = document.getElementById('furniture-layer-4eme');
+      layer3.innerHTML = '';
+      layer4.innerHTML = '';
+
+      furniture.forEach(item => {
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'furniture-item' + (item.id === selectedId ? ' selected' : ''));
+        g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('class', 'furn-body');
+        rect.setAttribute('width', item.w);
+        rect.setAttribute('height', item.h);
+        rect.setAttribute('rx', '4');
+        rect.setAttribute('fill', item.color || '#fde68a');
+        rect.setAttribute('fill-opacity', '0.88');
+        rect.setAttribute('stroke', '#1e293b');
+        rect.setAttribute('stroke-width', '1.8');
+        g.appendChild(rect);
+
+        const frontLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        frontLine.setAttribute('x1', 6);
+        frontLine.setAttribute('y1', item.h - 4);
+        frontLine.setAttribute('x2', item.w - 6);
+        frontLine.setAttribute('y2', item.h - 4);
+        frontLine.setAttribute('stroke', '#475569');
+        frontLine.setAttribute('stroke-width', '1.5');
+        g.appendChild(frontLine);
+
+        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        label.setAttribute('x', item.w / 2);
+        label.setAttribute('y', item.h / 2 - 3);
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-size', Math.min(13, Math.max(9, Math.min(item.w, item.h) / 5)));
+        label.setAttribute('font-weight', '700');
+        label.setAttribute('fill', '#0f172a');
+        label.textContent = item.name;
+        g.appendChild(label);
+
+        const dims = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        dims.setAttribute('x', item.w / 2);
+        dims.setAttribute('y', item.h / 2 + 11);
+        dims.setAttribute('text-anchor', 'middle');
+        dims.setAttribute('font-size', Math.min(11, Math.max(8, Math.min(item.w, item.h) / 6)));
+        dims.setAttribute('fill', '#334155');
+        dims.textContent = `${item.w}×${item.h} cm`;
+        g.appendChild(dims);
+
+        g.addEventListener('pointerdown', (e) => {
+          if (rulerMode) return;
+          e.stopPropagation();
+          g.setPointerCapture(e.pointerId);
+          selectFurniture(item.id);
+          const pt = getSvgPoint(item.floor === '3eme' ? 'svg-3e' : 'svg-4e', e);
+          dragState = {
+            id: item.id,
+            floor: item.floor,
+            offsetX: pt.x - item.x,
+            offsetY: pt.y - item.y
+          };
+        });
+
+        if (item.floor === '3eme') {
+          layer3.appendChild(g);
+        } else {
+          layer4.appendChild(g);
+        }
+      });
+
+      localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
+      updateUrlHash();
+    }
+
+    function getSvgPoint(svgId, evt) {
+      const svg = document.getElementById(svgId);
+      const pt = svg.createSVGPoint();
+      pt.x = evt.clientX;
+      pt.y = evt.clientY;
+      const transformed = pt.matrixTransform(svg.getScreenCTM().inverse());
+      return { x: Math.round(transformed.x), y: Math.round(transformed.y) };
+    }
+
+    function addPreset(name, w, h, floor, color) {
+      const item = {
+        id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name,
+        w,
+        h,
+        x: floor === '3eme' ? 400 : 300,
+        y: 450,
+        rot: 0,
+        floor,
+        color
+      };
+      furniture.push(item);
+      selectFurniture(item.id);
+      renderFurniture();
+    }
+
+    function addCustomFurniture() {
+      const name = document.getElementById('custom-name').value || 'Meuble';
+      const w = parseInt(document.getElementById('custom-w').value, 10) || 100;
+      const h = parseInt(document.getElementById('custom-h').value, 10) || 60;
+      const floor = document.getElementById('custom-floor').value;
+      const color = document.getElementById('custom-color').value;
+      addPreset(name, w, h, floor, color);
+    }
+
+    function selectFurniture(id) {
+      selectedId = id;
+      const box = document.getElementById('inspector-box');
+      const item = furniture.find(f => f.id === id);
+      if (!item) {
+        box.style.display = 'none';
+        renderFurniture();
+        return;
+      }
+      box.style.display = 'block';
+      document.getElementById('insp-name').value = item.name;
+      document.getElementById('insp-w').value = item.w;
+      document.getElementById('insp-h').value = item.h;
+      document.getElementById('insp-x').value = item.x;
+      document.getElementById('insp-y').value = item.y;
+      document.getElementById('insp-rot').value = item.rot || 0;
+      document.getElementById('insp-floor').value = item.floor;
+      renderFurniture();
+    }
+
+    function updateSelectedFurniture() {
+      const item = furniture.find(f => f.id === selectedId);
+      if (!item) return;
+      item.name = document.getElementById('insp-name').value;
+      item.w = parseInt(document.getElementById('insp-w').value, 10) || 50;
+      item.h = parseInt(document.getElementById('insp-h').value, 10) || 50;
+      item.x = parseInt(document.getElementById('insp-x').value, 10) || 0;
+      item.y = parseInt(document.getElementById('insp-y').value, 10) || 0;
+      item.rot = parseInt(document.getElementById('insp-rot').value, 10) || 0;
+      item.floor = document.getElementById('insp-floor').value;
+      renderFurniture();
+    }
+
+    function rotateSelected(delta) {
+      const item = furniture.find(f => f.id === selectedId);
+      if (!item) return;
+      item.rot = ((item.rot || 0) + delta) % 360;
+      document.getElementById('insp-rot').value = item.rot;
+      renderFurniture();
+    }
+
+    function deleteSelected() {
+      furniture = furniture.filter(f => f.id !== selectedId);
+      selectFurniture(null);
+    }
+
+    function clearAllFurniture() {
+      if (furniture.length === 0) return;
+      if (confirm('Vider tous les meubles placés sur le plan ?')) {
+        furniture = [];
+        selectFurniture(null);
+      }
+    }
+
+    function onSvgPointerDown(e, floor) {
+      const svgId = floor === '3eme' ? 'svg-3e' : 'svg-4e';
+      const pt = getSvgPoint(svgId, e);
+      if (rulerMode) {
+        rulerStart = { floor, x: pt.x, y: pt.y };
+        return;
+      }
+      selectFurniture(null);
+    }
+
+    function onSvgPointerMove(e, floor) {
+      const svgId = floor === '3eme' ? 'svg-3e' : 'svg-4e';
+      const pt = getSvgPoint(svgId, e);
+      document.getElementById('coords-display').textContent =
+        `Étage ${floor === '3eme' ? '3e' : '4e'} — Curseur : X = ${pt.x} cm (${(pt.x/100).toFixed(2)} m), Y = ${pt.y} cm (${(pt.y/100).toFixed(2)} m)`;
+
+      if (rulerMode && rulerStart && rulerStart.floor === floor) {
+        const layer = document.getElementById('ruler-layer-' + floor);
+        const dx = pt.x - rulerStart.x;
+        const dy = pt.y - rulerStart.y;
+        const dist = Math.round(Math.hypot(dx, dy));
+        layer.innerHTML = `
+          <line x1="${rulerStart.x}" y1="${rulerStart.y}" x2="${pt.x}" y2="${pt.y}" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4,2"/>
+          <circle cx="${rulerStart.x}" cy="${rulerStart.y}" r="4" fill="#dc2626"/>
+          <circle cx="${pt.x}" cy="${pt.y}" r="4" fill="#dc2626"/>
+          <rect x="${(rulerStart.x + pt.x)/2 - 45}" y="${(rulerStart.y + pt.y)/2 - 22}" width="90" height="20" rx="4" fill="#dc2626"/>
+          <text x="${(rulerStart.x + pt.x)/2}" y="${(rulerStart.y + pt.y)/2 - 8}" text-anchor="middle" fill="#fff" font-size="12" font-weight="bold">${dist} cm (${(dist/100).toFixed(2)}m)</text>
+        `;
+        document.getElementById('ruler-status').textContent = `Mesure : ${dist} cm (ΔX = ${Math.abs(dx)} cm, ΔY = ${Math.abs(dy)} cm)`;
+        return;
+      }
+
+      if (dragState && dragState.floor === floor) {
+        const item = furniture.find(f => f.id === dragState.id);
+        if (!item) return;
+        item.x = Math.round((pt.x - dragState.offsetX) / 5) * 5;
+        item.y = Math.round((pt.y - dragState.offsetY) / 5) * 5;
+        document.getElementById('insp-x').value = item.x;
+        document.getElementById('insp-y').value = item.y;
+        renderFurniture();
+      }
+    }
+
+    function onSvgPointerUp() {
+      dragState = null;
+      rulerStart = null;
+    }
+
+    function toggleRuler() {
+      rulerMode = !rulerMode;
+      document.getElementById('btn-ruler').classList.toggle('active', rulerMode);
+      document.getElementById('ruler-layer-3eme').innerHTML = '';
+      document.getElementById('ruler-layer-4eme').innerHTML = '';
+      document.getElementById('ruler-status').textContent = rulerMode
+        ? '📏 Mode Règle actif : Glissez sur un plan pour mesurer une distance en cm.'
+        : '💡 Ajoutez des meubles depuis le catalogue puis cliquez sur « 🔗 Partager mon aménagement » pour envoyer le lien !';
+    }
+
+    function setView(mode) {
+      document.getElementById('view-duplex').classList.toggle('active', mode === 'duplex');
+      document.getElementById('view-3e').classList.toggle('active', mode === '3e');
+      document.getElementById('view-4e').classList.toggle('active', mode === '4e');
+      const wrap = document.getElementById('plans-wrapper');
+      wrap.classList.toggle('duplex-mode', mode === 'duplex');
+      document.getElementById('card-3e').style.display = (mode === 'duplex' || mode === '3e') ? 'flex' : 'none';
+      document.getElementById('card-4e').style.display = (mode === 'duplex' || mode === '4e') ? 'flex' : 'none';
+    }
+
+    function toggleLayer(name) {
+      const btn = document.getElementById('toggle-' + name);
+      const isVisible = !btn.classList.contains('active');
+      btn.classList.toggle('active', isVisible);
+      document.querySelectorAll('.layer-' + name).forEach(el => {
+        el.style.display = isVisible ? '' : 'none';
+      });
+    }
+
+    function openJsonModal() {
+      document.getElementById('json-textarea').value = JSON.stringify(furniture, null, 2);
+      document.getElementById('json-modal').style.display = 'flex';
+    }
+
+    function closeJsonModal() {
+      document.getElementById('json-modal').style.display = 'none';
+    }
+
+    function openOriginalModal() {
+      document.getElementById('orig-modal').style.display = 'flex';
+    }
+
+    function copyJson() {
+      const ta = document.getElementById('json-textarea');
+      ta.select();
+      document.execCommand('copy');
+      showToast('JSON copié !');
+    }
+
+    function applyJson() {
+      try {
+        const parsed = JSON.parse(document.getElementById('json-textarea').value);
+        if (Array.isArray(parsed)) {
+          furniture = parsed;
+        } else if (parsed && Array.isArray(parsed.meubles)) {
+          furniture = parsed.meubles;
+        }
+        renderFurniture();
+        closeJsonModal();
+      } catch (err) {
+        alert('Format JSON invalide : ' + err.message);
+      }
+    }
+
+    if (!loadFromUrlHash()) {
+      const saved = localStorage.getItem('lumiere_duplex_furniture');
+      if (saved) {
+        try { furniture = JSON.parse(saved); } catch (e) {}
+      }
+    }
+    renderFurniture();
+  </script>
+</body>
+</html>
