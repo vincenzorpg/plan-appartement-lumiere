@@ -288,6 +288,39 @@
         </div>
       </div>
 
+      <!-- NOS MEUBLES PRIORITAIRES -->
+      <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:8px; padding:10px;">
+        <div class="section-title" style="color:#be185d; margin-bottom:6px;">⭐ Nos Meubles à placer</div>
+        <div class="preset-grid">
+          <button class="preset-btn" style="border-color:#f472b6; background:#fff;" onclick="addPreset('Lit 160×200', 160, 200, '4eme', '#93c5fd')">
+            <strong>🛏️ Lit 160×200</strong><small>160 × 200 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#f472b6; background:#fff;" onclick="addPreset('Lit (horizontal)', 200, 160, '4eme', '#93c5fd')">
+            <strong>🛏️ Lit 200×160</strong><small>200 × 160 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#c084fc; background:#fff;" onclick="addPreset('Mezzanine 140×200', 140, 200, '4eme', '#e9d5ff')">
+            <strong>🪜 Mezzanine (V)</strong><small>140 × 200 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#c084fc; background:#fff;" onclick="addPreset('Mezzanine 200×140', 200, 140, '4eme', '#e9d5ff')">
+            <strong>🪜 Mezzanine (H)</strong><small>200 × 140 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#34d399; background:#fff;" onclick="addPreset('Bureau Gaming', 160, 80, '4eme', '#6ee7b7')">
+            <strong>🖥️ Bureau Gaming (H)</strong><small>160 × 80 cm</small>
+          </button>
+          <button class="preset-btn" style="border-color:#34d399; background:#fff;" onclick="addPreset('Bureau Gaming (V)', 80, 160, '4eme', '#6ee7b7')">
+            <strong>🖥️ Bureau Gaming (V)</strong><small>80 × 160 cm</small>
+          </button>
+        </div>
+        <div style="margin-top:8px; display:flex; flex-direction:column; gap:5px;">
+          <button class="btn" style="width:100%; justify-content:center; font-size:12px; background:#fff; border-color:#f9a8d4; color:#9d174d;" onclick="loadSuggestion(1)">
+            ✨ Tester Idée 1 (Lit Ch.1 • Mezz+Bureau Ch.3)
+          </button>
+          <button class="btn" style="width:100%; justify-content:center; font-size:12px; background:#fff; border-color:#f9a8d4; color:#9d174d;" onclick="loadSuggestion(2)">
+            ✨ Tester Idée 2 (Lit Ch.3 • Mezz Ch.2 • Bureau Ch.1)
+          </button>
+        </div>
+      </div>
+
       <!-- Ajout sur-mesure -->
       <div>
         <div class="section-title">Ajouter un meuble sur-mesure (cm)</div>
@@ -837,15 +870,17 @@
         g.setAttribute('class', 'furniture-item' + (item.id === selectedId ? ' selected' : ''));
         g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
 
+        const isMezz = item.name.toLowerCase().includes('mezzanine');
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         rect.setAttribute('class', 'furn-body');
         rect.setAttribute('width', item.w);
         rect.setAttribute('height', item.h);
         rect.setAttribute('rx', '4');
         rect.setAttribute('fill', item.color || '#fde68a');
-        rect.setAttribute('fill-opacity', '0.88');
-        rect.setAttribute('stroke', '#1e293b');
-        rect.setAttribute('stroke-width', '1.8');
+        rect.setAttribute('fill-opacity', isMezz ? '0.55' : '0.88');
+        rect.setAttribute('stroke', isMezz ? '#7e22ce' : '#1e293b');
+        rect.setAttribute('stroke-width', isMezz ? '2.2' : '1.8');
+        if (isMezz) rect.setAttribute('stroke-dasharray', '6,3');
         g.appendChild(rect);
 
         const frontLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -1102,10 +1137,45 @@
       }
     }
 
+    const defaultFurniture = [
+      { id: 'f_lit_160', name: 'Lit 160×200', w: 200, h: 160, x: 476, y: 545, rot: 0, floor: '4eme', color: '#93c5fd' },
+      { id: 'f_mezz_140', name: 'Mezzanine 140×200', w: 140, h: 200, x: 230, y: 365, rot: 0, floor: '4eme', color: '#e9d5ff' },
+      { id: 'f_bureau_160', name: 'Bureau Gaming', w: 80, h: 160, x: 4, y: 375, rot: 0, floor: '4eme', color: '#6ee7b7' }
+    ];
+
+    function loadSuggestion(num) {
+      if (num === 1) {
+        // Idée 1 : Lit 160x200 en Chambre 1 (partie basse élargie), Mezzanine 140x200 + Bureau Gaming 160x80 en Chambre 3 (le long du mur de 416 cm)
+        furniture = [
+          { id: 'f_lit_160', name: 'Lit 160×200', w: 200, h: 160, x: 476, y: 545, rot: 0, floor: '4eme', color: '#93c5fd' },
+          { id: 'f_mezz_140', name: 'Mezzanine 140×200', w: 140, h: 200, x: 4, y: 372, rot: 0, floor: '4eme', color: '#e9d5ff' },
+          { id: 'f_bureau_160', name: 'Bureau Gaming', w: 80, h: 160, x: 4, y: 580, rot: 0, floor: '4eme', color: '#6ee7b7' }
+        ];
+        showToast('✨ Idée 1 chargée : Lit 160 en Ch.1, Mezzanine + Bureau Gaming alignés sur le mur de 4,16 m en Ch.3 !');
+      } else if (num === 2) {
+        // Idée 2 : Lit 160x200 en Chambre 3 (mur Ouest), Mezzanine 140x200 en Chambre 2, Bureau Gaming 160x80 en Chambre 1
+        furniture = [
+          { id: 'f_lit_160', name: 'Lit 160×200', w: 200, h: 160, x: 4, y: 520, rot: 0, floor: '4eme', color: '#93c5fd' },
+          { id: 'f_mezz_140', name: 'Mezzanine 140×200', w: 140, h: 200, x: 230, y: 365, rot: 0, floor: '4eme', color: '#e9d5ff' },
+          { id: 'f_bureau_160', name: 'Bureau Gaming', w: 80, h: 160, x: 592, y: 340, rot: 0, floor: '4eme', color: '#6ee7b7' }
+        ];
+        showToast('✨ Idée 2 chargée : Lit 160 en Ch.3, Mezzanine en Ch.2, Bureau Gaming en Ch.1 !');
+      }
+      selectFurniture(null);
+      renderFurniture();
+    }
+
     if (!loadFromUrlHash()) {
       const saved = localStorage.getItem('lumiere_duplex_furniture');
       if (saved) {
-        try { furniture = JSON.parse(saved); } catch (e) {}
+        try {
+          const parsed = JSON.parse(saved);
+          furniture = (Array.isArray(parsed) && parsed.length > 0) ? parsed : defaultFurniture;
+        } catch (e) {
+          furniture = defaultFurniture;
+        }
+      } else {
+        furniture = defaultFurniture;
       }
     }
     renderFurniture();
