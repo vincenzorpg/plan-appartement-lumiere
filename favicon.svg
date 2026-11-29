@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0284c7"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#bg)"/>
+  <!-- Toit de la maison -->
+  <path d="M 10 30 L 32 12 L 54 30" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Plan d'architecte / Duplex 2 étages à l'intérieur -->
+  <rect x="16" y="28" width="32" height="24" rx="2" fill="#dcf7f9" stroke="#ffffff" stroke-width="3"/>
+  <line x1="16" y1="40" x2="48" y2="40" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="30" y1="28" x2="30" y2="40" stroke="#0284c7" stroke-width="2.5"/>
+  <line x1="36" y1="40" x2="36" y2="52" stroke="#0284c7" stroke-width="2.5"/>
+  <!-- Petit coeur rose -->
+  <path d="M 32 23 C 30.5 21, 27.5 21.5, 27.5 24 C 27.5 26.5, 32 29, 32 29 C 32 29, 36.5 26.5, 36.5 24 C 36.5 21.5, 33.5 21, 32 23 Z" fill="#ec4899"/>
+</svg>
