@@ -1536,6 +1536,35 @@
       const isTable = lower.includes('table') || icon === '🍽️';
       const isShelf = lower.includes('kallax') || lower.includes('etag') || lower.includes('étag') || lower.includes('biblio') || icon === '📚' || icon === '📙';
       const isWardrobe = lower.includes('armoire') || lower.includes('dressing') || lower.includes('commode') || lower.includes('pax') || icon === '🚪';
+      const isToilet = lower.includes('toilette') || lower.includes('wc') || icon === '🚽';
+
+      // 0. TOILETTES / WC (réservoir + bouton chasse + cuvette arrondie + abattant)
+      if (isToilet) {
+        g.appendChild(svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 8,
+          fill: 'transparent', stroke: '#94a3b8', 'stroke-width': 1, 'stroke-dasharray': '3,2'
+        }));
+        if (isHoriz) {
+          // Réservoir à gauche
+          const tankW = Math.round(w * 0.28);
+          g.appendChild(svgEl('rect', { x: 1, y: 2, width: tankW, height: h - 4, rx: 4, fill: color === '#fde68a' ? '#f8fafc' : color, stroke: '#475569', 'stroke-width': 1.6 }));
+          g.appendChild(svgEl('circle', { cx: 1 + tankW / 2, cy: h / 2, r: 3.5, fill: '#cbd5e1', stroke: '#64748b', 'stroke-width': 1 }));
+          // Cuvette ovale à droite
+          const bowlX = tankW + (w - tankW) / 2;
+          g.appendChild(svgEl('ellipse', { cx: bowlX - 2, cy: h / 2, rx: (w - tankW) / 2 - 1, ry: h / 2 - 4, fill: '#ffffff', stroke: '#475569', 'stroke-width': 1.6 }));
+          g.appendChild(svgEl('ellipse', { cx: bowlX, cy: h / 2, rx: (w - tankW) / 2 - 7, ry: h / 2 - 10, fill: '#e0f2fe', stroke: '#94a3b8', 'stroke-width': 1.1 }));
+        } else {
+          // Réservoir en haut
+          const tankH = Math.round(h * 0.28);
+          g.appendChild(svgEl('rect', { x: 2, y: 1, width: w - 4, height: tankH, rx: 4, fill: color === '#fde68a' ? '#f8fafc' : color, stroke: '#475569', 'stroke-width': 1.6 }));
+          g.appendChild(svgEl('circle', { cx: w / 2, cy: 1 + tankH / 2, r: 3.5, fill: '#cbd5e1', stroke: '#64748b', 'stroke-width': 1 }));
+          // Cuvette ovale en bas
+          const bowlY = tankH + (h - tankH) / 2;
+          g.appendChild(svgEl('ellipse', { cx: w / 2, cy: bowlY - 2, rx: w / 2 - 4, ry: (h - tankH) / 2 - 1, fill: '#ffffff', stroke: '#475569', 'stroke-width': 1.6 }));
+          g.appendChild(svgEl('ellipse', { cx: w / 2, cy: bowlY, rx: w / 2 - 10, ry: (h - tankH) / 2 - 7, fill: '#e0f2fe', stroke: '#94a3b8', 'stroke-width': 1.1 }));
+        }
+        return;
+      }
 
       // 1. LIT & MEZZANINE (tête de lit, 2 oreillers blancs, draps + couette rabattue, échelle si mezzanine)
       if (isBed || isMezz) {
@@ -1955,7 +1984,8 @@
       { id: 'inv_kal3', name: 'Kallax 3×3 (112×40)', icon: '📚', w: 112, h: 40, floor: '3eme', color: '#fed7aa' },
       { id: 'inv_kal2', name: 'Kallax 2×2 (80×40)', icon: '📙', w: 80, h: 40, floor: '3eme', color: '#fed7aa' },
       { id: 'inv_et1', name: 'Étagère 1 (90×40)', icon: '📚', w: 90, h: 40, floor: '3eme', color: '#ffedd5' },
-      { id: 'inv_et2', name: 'Étagère 2 (90×40)', icon: '📚', w: 90, h: 40, floor: '3eme', color: '#ffedd5' }
+      { id: 'inv_et2', name: 'Étagère 2 (90×40)', icon: '📚', w: 90, h: 40, floor: '3eme', color: '#ffedd5' },
+      { id: 'inv_wc', name: 'Toilettes', icon: '🚽', w: 40, h: 65, floor: '3eme', color: '#f8fafc' }
     ];
     let inventory = [...defaultInventory];
 
@@ -2063,6 +2093,7 @@
       { icon: '📺', label: 'TV / Meuble TV' },
       { icon: '🪴', label: 'Plante / Déco' },
       { icon: '🧺', label: 'Buanderie' },
+      { icon: '🚽', label: 'Toilettes / WC' },
       { icon: '❄️', label: 'Frigo' },
       { icon: '🐾', label: 'Animal' },
       { icon: '📦', label: 'Rangement' },
@@ -2964,7 +2995,17 @@
         const data = snapshot.val();
         if (data && data.updatedAt && data.updatedAt === lastInvSaveAt) return;
         if (data && (Array.isArray(data.items) || data.updatedAt)) {
-          window.applyRemoteInventory(Array.isArray(data.items) ? data.items : []);
+          const list = Array.isArray(data.items) ? data.items : [];
+          // Ajout unique des Toilettes à l'inventaire existant s'il n'y est pas encore
+          if (!localStorage.getItem("lumiere_wc_added") && !list.some(i => (i.name || "").toLowerCase().includes("toilette") || (i.name || "").toLowerCase().includes("wc"))) {
+            list.push({ id: "inv_wc", name: "Toilettes", icon: "🚽", w: 40, h: 65, floor: "3eme", color: "#f8fafc" });
+            localStorage.setItem("lumiere_wc_added", "1");
+            window.applyRemoteInventory(list);
+            await window.saveInventoryToCloud();
+            return;
+          }
+          localStorage.setItem("lumiere_wc_added", "1");
+          window.applyRemoteInventory(list);
         }
       });
     });
