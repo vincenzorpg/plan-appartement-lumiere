@@ -868,6 +868,21 @@
               <pattern id="p-hatch-3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.5"/>
               </pattern>
+              <!-- Parquet chêne clair (lames 18 × 90 cm) -->
+              <pattern id="parquet-3" width="36" height="90" patternUnits="userSpaceOnUse">
+                <rect width="36" height="90" fill="#f5e7cf"/>
+                <rect x="0" y="0" width="18" height="90" fill="#f7ebd6"/>
+                <rect x="18" y="0" width="18" height="90" fill="#f1dfc1"/>
+                <line x1="18" y1="0" x2="18" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
+                <line x1="36" y1="0" x2="36" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
+                <line x1="0" y1="30" x2="18" y2="30" stroke="#dcc39d" stroke-width="0.8"/>
+                <line x1="18" y1="72" x2="36" y2="72" stroke="#dcc39d" stroke-width="0.8"/>
+              </pattern>
+              <!-- Carrelage Cuisine (carreaux 30 × 30 cm) -->
+              <pattern id="carrelage-3" width="30" height="30" patternUnits="userSpaceOnUse">
+                <rect width="30" height="30" fill="#f1f5f9"/>
+                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+              </pattern>
               <marker id="st-arr-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
               </marker>
@@ -890,13 +905,13 @@
               </g>
             </g>
 
-            <!-- Sols -->
+            <!-- Sols (Carrelage dans la Cuisine, Parquet partout ailleurs) -->
             <g>
-              <path d="M 90 726 L 273 655 L 403 655 L 586 726 L 586 765 L 515 808 L 161 808 L 90 765 Z" fill="#c7f2f6" stroke="#0891b2" stroke-width="1.5"/>
-              <polygon points="37,0 228,0 228,218 0,218 0,95 37,95" fill="#dcf7f9" fill-opacity="0.8"/>
-              <polygon points="45,225 228,225 228,278 268,351 45,351" fill="#dcf7f9" fill-opacity="0.8"/>
-              <polygon points="0,358 287,358 287,650 273,650 90,721 0,721" fill="#dcf7f9" fill-opacity="0.8"/>
-              <polygon points="235,0 676,0 676,721 586,721 403,650 287,650 287,358 274,351 235,278" fill="#dcf7f9" fill-opacity="0.8"/>
+              <path d="M 90 726 L 273 655 L 403 655 L 586 726 L 586 765 L 515 808 L 161 808 L 90 765 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+              <polygon points="37,0 228,0 228,218 0,218 0,95 37,95" fill="url(#parquet-3)"/>
+              <polygon points="45,225 228,225 228,278 268,351 45,351" fill="url(#parquet-3)"/>
+              <polygon points="0,358 287,358 287,650 273,650 90,721 0,721" fill="url(#carrelage-3)"/>
+              <polygon points="235,0 676,0 676,721 586,721 403,650 287,650 287,358 274,351 235,278" fill="url(#parquet-3)"/>
             </g>
 
             <!-- Gaines, Placards, Plan cuisine L, Radiateurs & Escalier -->
@@ -1020,6 +1035,16 @@
               <pattern id="p-hatch-4" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                 <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.5"/>
               </pattern>
+              <!-- Parquet chêne clair (lames 18 × 90 cm) -->
+              <pattern id="parquet-4" width="36" height="90" patternUnits="userSpaceOnUse">
+                <rect width="36" height="90" fill="#f5e7cf"/>
+                <rect x="0" y="0" width="18" height="90" fill="#f7ebd6"/>
+                <rect x="18" y="0" width="18" height="90" fill="#f1dfc1"/>
+                <line x1="18" y1="0" x2="18" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
+                <line x1="36" y1="0" x2="36" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
+                <line x1="0" y1="30" x2="18" y2="30" stroke="#dcc39d" stroke-width="0.8"/>
+                <line x1="18" y1="72" x2="36" y2="72" stroke="#dcc39d" stroke-width="0.8"/>
+              </pattern>
               <marker id="st-arr-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
               </marker>
@@ -1042,17 +1067,17 @@
               </g>
             </g>
 
-            <!-- Sols -->
+            <!-- Sols (Parquet chêne clair partout au 4ème étage) -->
             <g>
-              <path d="M 90 791 L 273 720 L 403 720 L 586 791 L 586 830 L 515 873 L 161 873 L 90 830 Z" fill="#c7f2f6" stroke="#0891b2" stroke-width="1.5"/>
-              <rect x="37" y="0" width="171" height="153" fill="#dcf7f9" fill-opacity="0.8"/>
-              <rect x="215" y="0" width="89" height="153" fill="#dcf7f9" fill-opacity="0.8"/>
-              <rect x="311" y="0" width="100" height="153" fill="#dcf7f9" fill-opacity="0.8"/>
-              <rect x="0" y="160" width="103" height="91" fill="#dcf7f9" fill-opacity="0.8"/>
-              <rect x="110" y="160" width="451" height="91" fill="#dcf7f9" fill-opacity="0.8"/>
-              <polygon points="54,258 222,258 222,573 273,715 90,786 0,786 0,370 54,370" fill="#dcf7f9" fill-opacity="0.8"/>
-              <polygon points="230,258 465,258 465,573 403,715 273,715 230,573" fill="#dcf7f9" fill-opacity="0.8"/>
-              <polygon points="473,258 676,258 676,786 586,786 403,715 473,573" fill="#dcf7f9" fill-opacity="0.8"/>
+              <path d="M 90 791 L 273 720 L 403 720 L 586 791 L 586 830 L 515 873 L 161 873 L 90 830 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
+              <rect x="37" y="0" width="171" height="153" fill="url(#parquet-4)"/>
+              <rect x="215" y="0" width="89" height="153" fill="url(#parquet-4)"/>
+              <rect x="311" y="0" width="100" height="153" fill="url(#parquet-4)"/>
+              <rect x="0" y="160" width="103" height="91" fill="url(#parquet-4)"/>
+              <rect x="110" y="160" width="451" height="91" fill="url(#parquet-4)"/>
+              <polygon points="54,258 222,258 222,573 273,715 90,786 0,786 0,370 54,370" fill="url(#parquet-4)"/>
+              <polygon points="230,258 465,258 465,573 403,715 273,715 230,573" fill="url(#parquet-4)"/>
+              <polygon points="473,258 676,258 676,786 586,786 403,715 473,573" fill="url(#parquet-4)"/>
             </g>
 
             <!-- Gaines, Baignoire SDB (171x70), Placards, Radiateurs & Escalier -->
