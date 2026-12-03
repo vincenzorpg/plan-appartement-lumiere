@@ -1245,6 +1245,7 @@
 
       furniture.forEach(item => {
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('data-id', item.id);
         g.setAttribute('class', 'furniture-item' + (item.id === selectedId ? ' selected' : ''));
         g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
 
@@ -1333,40 +1334,23 @@
 
         g.addEventListener('pointerdown', (e) => {
           if (rulerMode) return;
+          if (e.isPrimary === false) return; // Ignorer le 2e doigt (pinch-zoom)
           e.stopPropagation();
           e.preventDefault();
-          try { g.setPointerCapture(e.pointerId); } catch (err) {}
-          selectFurniture(item.id);
           const svgId = item.floor === '3eme' ? 'svg-3e' : 'svg-4e';
           const pt = getSvgPoint(svgId, e);
           dragState = {
             id: item.id,
             floor: item.floor,
+            svgId: svgId,
+            element: g,
+            pointerId: e.pointerId,
             offsetX: pt.x - item.x,
-            offsetY: pt.y - item.y
+            offsetY: pt.y - item.y,
+            moved: false
           };
-        });
-
-        g.addEventListener('pointermove', (e) => {
-          if (!dragState || dragState.id !== item.id) return;
-          e.stopPropagation();
-          e.preventDefault();
-          const svgId = item.floor === '3eme' ? 'svg-3e' : 'svg-4e';
-          const pt = getSvgPoint(svgId, e);
-          item.x = Math.round((pt.x - dragState.offsetX) / 5) * 5;
-          item.y = Math.round((pt.y - dragState.offsetY) / 5) * 5;
-          g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
-          document.getElementById('insp-x').value = item.x;
-          document.getElementById('insp-y').value = item.y;
-        });
-
-        g.addEventListener('pointerup', (e) => {
-          if (!dragState || dragState.id !== item.id) return;
-          e.stopPropagation();
-          try { g.releasePointerCapture(e.pointerId); } catch (err) {}
-          dragState = null;
-          localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
-          updateUrlState();
+          try { g.setPointerCapture(e.pointerId); } catch (err) {}
+          selectFurniture(item.id);
         });
 
         if (item.floor === '3eme') {
@@ -1379,6 +1363,49 @@
       localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
       updateUrlState();
     }
+
+    // Gestion globale fluide du glisser-déposer (souris + tactile iOS/Android sans perte du doigt)
+    window.addEventListener('pointermove', (e) => {
+      if (!dragState || (dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+      e.preventDefault();
+      const item = furniture.find(f => f.id === dragState.id);
+      if (!item) return;
+      const pt = getSvgPoint(dragState.svgId, e);
+      const newX = Math.round((pt.x - dragState.offsetX) / 5) * 5;
+      const newY = Math.round((pt.y - dragState.offsetY) / 5) * 5;
+      if (newX !== item.x || newY !== item.y) {
+        item.x = newX;
+        item.y = newY;
+        dragState.moved = true;
+        if (dragState.element) {
+          dragState.element.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
+        }
+        document.getElementById('insp-x').value = item.x;
+        document.getElementById('insp-y').value = item.y;
+      }
+    }, { passive: false });
+
+    function finishFurnitureDrag(e) {
+      if (!dragState) return;
+      if (e && dragState.pointerId !== undefined && e.pointerId !== dragState.pointerId) return;
+      try {
+        if (dragState.element && dragState.pointerId !== undefined) {
+          dragState.element.releasePointerCapture(dragState.pointerId);
+        }
+      } catch (err) {}
+      const didMove = dragState.moved;
+      dragState = null;
+      if (didMove) {
+        localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
+        updateUrlState();
+      }
+    }
+
+    window.addEventListener('pointerup', finishFurnitureDrag);
+    window.addEventListener('pointercancel', finishFurnitureDrag);
+    window.addEventListener('touchmove', (e) => {
+      if (dragState) e.preventDefault();
+    }, { passive: false });
 
     function getSvgPoint(svgId, evt) {
       const svg = document.getElementById(svgId);
@@ -1422,6 +1449,12 @@
       addPreset(name, w, h, floor, color);
     }
 
+    function updateSelectionHighlight() {
+      document.querySelectorAll('.furniture-item').forEach(el => {
+        el.classList.toggle('selected', el.getAttribute('data-id') === selectedId);
+      });
+    }
+
     function selectFurniture(id) {
       selectedId = id;
       const box = document.getElementById('inspector-box');
@@ -1430,7 +1463,7 @@
       if (!item) {
         box.style.display = 'none';
         floatBar.style.display = 'none';
-        renderFurniture();
+        updateSelectionHighlight();
         return;
       }
       box.style.display = 'block';
@@ -1444,7 +1477,7 @@
       document.getElementById('insp-y').value = item.y;
       document.getElementById('insp-rot').value = item.rot || 0;
       document.getElementById('insp-floor').value = item.floor;
-      renderFurniture();
+      updateSelectionHighlight();
     }
 
     function updateSelectedFurniture() {
@@ -1498,6 +1531,7 @@
     function deleteSelected() {
       furniture = furniture.filter(f => f.id !== selectedId);
       selectFurniture(null);
+      renderFurniture();
     }
 
     function clearAllFurniture() {
@@ -1505,6 +1539,7 @@
       if (confirm('Vider tous les meubles du plan ?')) {
         furniture = [];
         selectFurniture(null);
+        renderFurniture();
         toggleDrawer(false);
       }
     }
