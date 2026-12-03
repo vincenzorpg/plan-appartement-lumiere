@@ -1619,18 +1619,18 @@
           fill: color, 'fill-opacity': 0.96, stroke: '#475569', 'stroke-width': 1.6
         }));
         if (isHoriz) {
-          // Vasque centrée, robinet en haut
+          // Vasque blanche centrée, robinet en haut
           const bx = Math.round(w * 0.14), by = Math.round(h * 0.2), bw = Math.round(w * 0.72), bh = Math.round(h * 0.66);
-          g.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: Math.min(12, bh / 2), fill: '#ffffff', stroke: '#64748b', 'stroke-width': 1.3 }));
-          g.appendChild(svgEl('rect', { x: bx + 4, y: by + 4, width: bw - 8, height: bh - 8, rx: Math.min(9, (bh - 8) / 2), fill: '#e0f2fe', stroke: '#94a3b8', 'stroke-width': 0.8 }));
-          g.appendChild(svgEl('circle', { cx: w / 2, cy: by + bh / 2, r: 3, fill: '#64748b' }));
+          g.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: Math.min(12, bh / 2), fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.3 }));
+          g.appendChild(svgEl('rect', { x: bx + 4, y: by + 4, width: bw - 8, height: bh - 8, rx: Math.min(9, (bh - 8) / 2), fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 0.9 }));
+          g.appendChild(svgEl('circle', { cx: w / 2, cy: by + bh / 2, r: 3, fill: '#94a3b8' }));
           g.appendChild(svgEl('rect', { x: w / 2 - 2.5, y: 2, width: 5, height: by + 5, rx: 2, fill: '#94a3b8', stroke: '#475569', 'stroke-width': 0.8 }));
         } else {
-          // Vasque centrée, robinet à gauche
+          // Vasque blanche centrée, robinet à gauche
           const bx = Math.round(w * 0.2), by = Math.round(h * 0.14), bw = Math.round(w * 0.66), bh = Math.round(h * 0.72);
-          g.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: Math.min(12, bw / 2), fill: '#ffffff', stroke: '#64748b', 'stroke-width': 1.3 }));
-          g.appendChild(svgEl('rect', { x: bx + 4, y: by + 4, width: bw - 8, height: bh - 8, rx: Math.min(9, (bw - 8) / 2), fill: '#e0f2fe', stroke: '#94a3b8', 'stroke-width': 0.8 }));
-          g.appendChild(svgEl('circle', { cx: bx + bw / 2, cy: h / 2, r: 3, fill: '#64748b' }));
+          g.appendChild(svgEl('rect', { x: bx, y: by, width: bw, height: bh, rx: Math.min(12, bw / 2), fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.3 }));
+          g.appendChild(svgEl('rect', { x: bx + 4, y: by + 4, width: bw - 8, height: bh - 8, rx: Math.min(9, (bw - 8) / 2), fill: '#ffffff', stroke: '#cbd5e1', 'stroke-width': 0.9 }));
+          g.appendChild(svgEl('circle', { cx: bx + bw / 2, cy: h / 2, r: 3, fill: '#94a3b8' }));
           g.appendChild(svgEl('rect', { x: 2, y: h / 2 - 2.5, width: bx + 5, height: 5, rx: 2, fill: '#94a3b8', stroke: '#475569', 'stroke-width': 0.8 }));
         }
         return;
@@ -1908,53 +1908,61 @@
         // Dessin architectural en vue de dessus !
         drawFurnitureTopDown(g, item);
 
-        // Étiquette toujours droite et horizontale (contre-rotation automatique quel que soit l'angle du meuble)
-        const labelGroup = svgEl('g', {
-          class: 'furn-label',
-          transform: `rotate(${-(item.rot || 0)}, ${item.w / 2}, ${item.h / 2})`
-        });
+        // Pas d'étiquette texte sur les toilettes et les meubles vasques (toujours visuel pur)
+        const _ln = (item.name || '').toLowerCase();
+        const _ic = item.icon || '';
+        const hideLabelAlways = _ln.includes('toilette') || _ln.includes('wc') || _ic === '🚽'
+          || _ln.includes('vasque') || _ln.includes('lavabo') || _ic === '🚰';
 
-        const displayName = (item.icon && !item.name.startsWith(item.icon)) ? `${item.icon} ${item.name}` : item.name;
-        const fontSize = Math.min(12.5, Math.max(8.5, Math.min(item.w, item.h) / 4.4));
-        const dimSize = Math.min(10.5, Math.max(7.5, Math.min(item.w, item.h) / 5.4));
-        const maxLabelW = Math.max(item.w, item.h);
-        const pillW = Math.min(maxLabelW + 12, Math.max(54, displayName.length * (fontSize * 0.58) + 14));
-        const pillH = fontSize + dimSize + 9;
+        if (!hideLabelAlways) {
+          // Étiquette toujours droite et horizontale (contre-rotation automatique quel que soit l'angle du meuble)
+          const labelGroup = svgEl('g', {
+            class: 'furn-label',
+            transform: `rotate(${-(item.rot || 0)}, ${item.w / 2}, ${item.h / 2})`
+          });
 
-        labelGroup.appendChild(svgEl('rect', {
-          x: (item.w - pillW) / 2,
-          y: (item.h - pillH) / 2,
-          width: pillW,
-          height: pillH,
-          rx: 5,
-          fill: '#ffffff',
-          'fill-opacity': 0.84,
-          stroke: '#cbd5e1',
-          'stroke-width': 0.8
-        }));
+          const displayName = (item.icon && !item.name.startsWith(item.icon)) ? `${item.icon} ${item.name}` : item.name;
+          const fontSize = Math.min(12.5, Math.max(8.5, Math.min(item.w, item.h) / 4.4));
+          const dimSize = Math.min(10.5, Math.max(7.5, Math.min(item.w, item.h) / 5.4));
+          const maxLabelW = Math.max(item.w, item.h);
+          const pillW = Math.min(maxLabelW + 12, Math.max(54, displayName.length * (fontSize * 0.58) + 14));
+          const pillH = fontSize + dimSize + 9;
 
-        const label = svgEl('text', {
-          x: item.w / 2,
-          y: item.h / 2 - 2,
-          'text-anchor': 'middle',
-          'font-size': fontSize,
-          'font-weight': '700',
-          fill: '#0f172a'
-        });
-        label.textContent = displayName;
-        labelGroup.appendChild(label);
+          labelGroup.appendChild(svgEl('rect', {
+            x: (item.w - pillW) / 2,
+            y: (item.h - pillH) / 2,
+            width: pillW,
+            height: pillH,
+            rx: 5,
+            fill: '#ffffff',
+            'fill-opacity': 0.84,
+            stroke: '#cbd5e1',
+            'stroke-width': 0.8
+          }));
 
-        const dims = svgEl('text', {
-          x: item.w / 2,
-          y: item.h / 2 + dimSize + 1,
-          'text-anchor': 'middle',
-          'font-size': dimSize,
-          fill: '#334155'
-        });
-        dims.textContent = `${item.w}×${item.h} cm`;
-        labelGroup.appendChild(dims);
+          const label = svgEl('text', {
+            x: item.w / 2,
+            y: item.h / 2 - 2,
+            'text-anchor': 'middle',
+            'font-size': fontSize,
+            'font-weight': '700',
+            fill: '#0f172a'
+          });
+          label.textContent = displayName;
+          labelGroup.appendChild(label);
 
-        g.appendChild(labelGroup);
+          const dims = svgEl('text', {
+            x: item.w / 2,
+            y: item.h / 2 + dimSize + 1,
+            'text-anchor': 'middle',
+            'font-size': dimSize,
+            fill: '#334155'
+          });
+          dims.textContent = `${item.w}×${item.h} cm`;
+          labelGroup.appendChild(dims);
+
+          g.appendChild(labelGroup);
+        }
 
         g.addEventListener('pointerdown', (e) => {
           if (rulerMode) return;
