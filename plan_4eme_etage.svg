@@ -75,6 +75,12 @@
     <!-- Gaine Ouest Salle de bains (x=0..30, y=0..153) -->
     <rect x="0" y="0" width="30" height="153" fill="#e0f2fe"/>
 
+    <!-- Baignoire sur toute la longueur du mur haut SDB (171 × 70 cm) -->
+    <rect x="37" y="0" width="171" height="70" rx="3" fill="#e0f2fe" stroke="#64748b" stroke-width="1.4"/>
+    <rect x="46" y="7" width="153" height="56" rx="22" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+    <circle cx="65" cy="35" r="4" fill="#64748b" stroke="none"/>
+    <rect x="38" y="32" width="11" height="6" rx="2" fill="#94a3b8" stroke="none"/>
+
     <!-- Gaine Ouest Chambre 3 (x=0..48, y=258..363) -->
     <polygon points="0,258 38,258 48,363 0,363" fill="#ffffff"/>
 
@@ -195,9 +201,9 @@
   <!-- COTES ARCHITECTURALES ET LIBELLÉS DES PIÈCES -->
   <g id="calque-cotes" font-size="13" fill="#1d4ed8" font-weight="600">
     <text x="122" y="18" text-anchor="middle">1.71</text>
-    <text x="122" y="42" text-anchor="middle" fill="#0f172a" font-weight="bold">Salle de bains</text>
-    <text x="122" y="58" text-anchor="middle" fill="#475569" font-size="11" font-weight="normal">(2,60 m²)</text>
-    <text x="52" y="82" text-anchor="middle" transform="rotate(-90 52,82)">1.53</text>
+    <text x="115" y="96" text-anchor="middle" fill="#0f172a" font-weight="bold">Salle de bains</text>
+    <text x="115" y="112" text-anchor="middle" fill="#475569" font-size="11" font-weight="normal">(2,60 m²)</text>
+    <text x="52" y="112" text-anchor="middle" transform="rotate(-90 52,112)">1.53</text>
 
     <text x="260" y="18" text-anchor="middle">0.89</text>
     <text x="260" y="75" text-anchor="middle" fill="#0f172a" font-weight="bold">Débarras</text>
