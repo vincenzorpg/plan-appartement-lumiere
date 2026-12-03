@@ -548,6 +548,59 @@
       background: #fee2e2;
       color: #dc2626;
     }
+    .color-palette {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 3px;
+    }
+    .color-swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.12s, border-color 0.12s;
+      padding: 0;
+    }
+    .color-swatch:hover { transform: scale(1.12); }
+    .color-swatch.active {
+      border-color: #0f172a;
+      box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0284c7;
+      transform: scale(1.1);
+    }
+    .color-free {
+      width: 28px;
+      height: 26px;
+      padding: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      cursor: pointer;
+      background: transparent;
+    }
+    .icon-picker {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin-top: 3px;
+    }
+    .icon-btn {
+      padding: 4px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+      line-height: 1.2;
+      transition: all 0.12s;
+    }
+    .icon-btn:hover { background: #f1f5f9; }
+    .icon-btn.active {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 1px #0284c7;
+    }
   </style>
 </head>
 <body>
@@ -675,6 +728,14 @@
             </select>
           </div>
         </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Couleur du meuble</label>
+          <div class="color-palette" id="insp-palette"></div>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Icône (Maëva, David, Meuble...)</label>
+          <div class="icon-picker" id="insp-icons"></div>
+        </div>
         <button class="btn" style="width:100%; margin-top:4px; font-size:12px; background:#fff; border-color:#f9a8d4; color:#be185d;" onclick="saveSelectedToInventory()">
           ⭐ Enregistrer ce meuble dans l'inventaire
         </button>
@@ -697,25 +758,22 @@
             <input type="number" id="custom-h" value="60" />
           </div>
         </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Étage cible</label>
-            <select id="custom-floor">
-              <option value="3eme">3ème Étage (Jour)</option>
-              <option value="4eme">4ème Étage (Nuit)</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Couleur</label>
-            <select id="custom-color">
-              <option value="#fde68a">Bois clair / Chêne</option>
-              <option value="#bfdbfe">Bleu Salon / Lit</option>
-              <option value="#bbf7d0">Vert / Bureau</option>
-              <option value="#ddd6fe">Violet / Dressing</option>
-              <option value="#fed7aa">Orange / Étagère</option>
-              <option value="#e2e8f0">Gris Électroménager</option>
-            </select>
-          </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Étage cible</label>
+          <select id="custom-floor">
+            <option value="3eme">3ème Étage (Jour)</option>
+            <option value="4eme">4ème Étage (Nuit)</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin-bottom:8px;">
+          <label>Palette de couleurs</label>
+          <div class="color-palette" id="custom-palette"></div>
+          <input type="hidden" id="custom-color" value="#fde68a" />
+        </div>
+        <div class="form-group" style="margin-bottom:10px;">
+          <label>Icône (Maëva, David, Meuble...)</label>
+          <div class="icon-picker" id="custom-icons"></div>
+          <input type="hidden" id="custom-icon" value="📦" />
         </div>
         <div style="display:flex; gap:6px;">
           <button class="btn btn-primary" style="flex:1; font-size:12px;" onclick="addCustomFurniture(false)">+ Sur le plan</button>
@@ -1473,7 +1531,8 @@
         label.setAttribute('font-size', Math.min(13, Math.max(9, Math.min(item.w, item.h) / 4.2)));
         label.setAttribute('font-weight', '700');
         label.setAttribute('fill', '#0f172a');
-        label.textContent = item.name;
+        const displayName = (item.icon && !item.name.startsWith(item.icon)) ? `${item.icon} ${item.name}` : item.name;
+        label.textContent = displayName;
         g.appendChild(label);
 
         const dims = document.createElementNS('http://www.w3.org/2000/svg', 'text');
@@ -1575,10 +1634,11 @@
       return { x: Math.round(transformed.x), y: Math.round(transformed.y) };
     }
 
-    function addPreset(name, w, h, floor, color) {
+    function addPreset(name, w, h, floor, color, icon = '') {
       const item = {
         id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         name,
+        icon,
         w,
         h,
         x: floor === '3eme' ? 420 : 300,
@@ -1630,7 +1690,7 @@
         btn.style.borderColor = item.color || '#f472b6';
         btn.style.paddingRight = '22px';
         btn.innerHTML = `<strong>${item.icon || '📦'} ${item.name}</strong><small>${item.w} × ${item.h} cm (${item.floor === '3eme' ? '3e' : '4e'})</small>`;
-        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color);
+        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color, item.icon || '');
 
         const delBtn = document.createElement('button');
         delBtn.className = 'inv-del';
@@ -1670,10 +1730,105 @@
       renderInventory(true);
     }
 
+    const COLOR_PALETTE = [
+      { hex: '#f9a8d4', label: 'Maëva (Rose doux)' },
+      { hex: '#93c5fd', label: 'David (Bleu ciel)' },
+      { hex: '#e9d5ff', label: 'Nous deux (Lavande)' },
+      { hex: '#fde68a', label: 'Bois clair / Chêne' },
+      { hex: '#d6b28d', label: 'Bois foncé / Noyer' },
+      { hex: '#bbf7d0', label: 'Vert sauge' },
+      { hex: '#6ee7b7', label: 'Menthe / Gaming' },
+      { hex: '#fed7aa', label: 'Terracotta / Pêche' },
+      { hex: '#fef08a', label: 'Jaune moutarde' },
+      { hex: '#a5f3fc', label: 'Turquoise' },
+      { hex: '#fecaca', label: 'Corail / Rouge doux' },
+      { hex: '#ddd6fe', label: 'Violet' },
+      { hex: '#f8fafc', label: 'Blanc / Crème' },
+      { hex: '#cbd5e1', label: 'Gris / Électro' }
+    ];
+
+    const ICON_CHOICES = [
+      { icon: '👩', label: 'Maëva' },
+      { icon: '👨', label: 'David' },
+      { icon: '💑', label: 'Nous' },
+      { icon: '🛏️', label: 'Lit' },
+      { icon: '🪜', label: 'Mezzanine' },
+      { icon: '🛋️', label: 'Canapé / Clic-clac' },
+      { icon: '🖥️', label: 'Bureau Gaming' },
+      { icon: '🪑', label: 'Chaise / Fauteuil' },
+      { icon: '🍽️', label: 'Table à manger' },
+      { icon: '🚪', label: 'Armoire / Dressing' },
+      { icon: '📚', label: 'Étagère / Kallax' },
+      { icon: '📺', label: 'TV / Meuble TV' },
+      { icon: '🪴', label: 'Plante / Déco' },
+      { icon: '🧺', label: 'Buanderie' },
+      { icon: '❄️', label: 'Frigo' },
+      { icon: '🐾', label: 'Animal' },
+      { icon: '📦', label: 'Rangement' },
+      { icon: '⭐', label: 'Favori' },
+      { icon: '', label: 'Sans icône' }
+    ];
+
+    function renderPalettePicker(containerId, activeColor, onPick) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = '';
+      COLOR_PALETTE.forEach(c => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'color-swatch' + ((activeColor || '').toLowerCase() === c.hex.toLowerCase() ? ' active' : '');
+        b.style.backgroundColor = c.hex;
+        b.title = c.label;
+        b.onclick = () => onPick(c.hex);
+        el.appendChild(b);
+      });
+      const freeInput = document.createElement('input');
+      freeInput.type = 'color';
+      freeInput.className = 'color-free';
+      freeInput.title = 'Choisir une couleur personnalisée';
+      freeInput.value = /^#[0-9a-f]{6}$/i.test(activeColor || '') ? activeColor : '#fde68a';
+      freeInput.oninput = (e) => onPick(e.target.value);
+      el.appendChild(freeInput);
+    }
+
+    function renderIconPicker(containerId, activeIcon, onPick) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.innerHTML = '';
+      ICON_CHOICES.forEach(ic => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'icon-btn' + ((activeIcon || '') === ic.icon ? ' active' : '');
+        b.title = ic.label;
+        if (ic.icon === '👩') b.textContent = '👩 Maëva';
+        else if (ic.icon === '👨') b.textContent = '👨 David';
+        else if (ic.icon === '💑') b.textContent = '💑 Nous';
+        else if (ic.icon === '') b.textContent = '∅';
+        else b.textContent = ic.icon;
+        b.onclick = () => onPick(ic.icon);
+        el.appendChild(b);
+      });
+    }
+
+    function setCustomColor(hex) {
+      document.getElementById('custom-color').value = hex;
+      renderPalettePicker('custom-palette', hex, setCustomColor);
+    }
+
+    function setCustomIcon(ic) {
+      document.getElementById('custom-icon').value = ic;
+      renderIconPicker('custom-icons', ic, setCustomIcon);
+    }
+
+    function initCustomPickers() {
+      setCustomColor(document.getElementById('custom-color').value || '#fde68a');
+      setCustomIcon(document.getElementById('custom-icon').value || '📦');
+    }
+
     function saveSelectedToInventory() {
       const item = furniture.find(f => f.id === selectedId);
       if (!item) return;
-      addToInventory(item.name, item.w, item.h, item.floor, item.color || '#fde68a', '⭐');
+      addToInventory(item.name, item.w, item.h, item.floor, item.color || '#fde68a', item.icon || '⭐');
       showToast(`⭐ ${item.name} enregistré dans votre inventaire !`);
     }
 
@@ -1682,11 +1837,12 @@
       const w = parseInt(document.getElementById('custom-w').value, 10) || 100;
       const h = parseInt(document.getElementById('custom-h').value, 10) || 60;
       const floor = document.getElementById('custom-floor').value;
-      const color = document.getElementById('custom-color').value;
+      const color = document.getElementById('custom-color').value || '#fde68a';
+      const icon = document.getElementById('custom-icon').value || '';
       if (saveToInv) {
-        addToInventory(name, w, h, floor, color, '⭐');
+        addToInventory(name, w, h, floor, color, icon || '⭐');
       }
-      addPreset(name, w, h, floor, color);
+      addPreset(name, w, h, floor, color, icon);
       if (saveToInv) {
         showToast(`⭐ ${name} ajouté à l'inventaire et sur le plan !`);
       }
@@ -1720,6 +1876,16 @@
       document.getElementById('insp-y').value = item.y;
       document.getElementById('insp-rot').value = item.rot || 0;
       document.getElementById('insp-floor').value = item.floor;
+      renderPalettePicker('insp-palette', item.color || '#fde68a', (hex) => {
+        item.color = hex;
+        renderPalettePicker('insp-palette', hex, (h) => { item.color = h; renderFurniture(true); selectFurniture(item.id); });
+        renderFurniture(true);
+      });
+      renderIconPicker('insp-icons', item.icon || '', (ic) => {
+        item.icon = ic;
+        renderFurniture(true);
+        selectFurniture(item.id);
+      });
       updateSelectionHighlight();
     }
 
@@ -2003,6 +2169,7 @@
       renderInventory(false);
     };
     window.hasInitialUrlPlan = hasUrlPlan;
+    initCustomPickers();
     renderInventory(false);
     renderFurniture(false);
 
