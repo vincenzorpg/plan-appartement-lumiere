@@ -407,15 +407,127 @@
         border-color: #0f172a;
       }
     }
+
+    /* ÉCRAN D'AUTHENTIFICATION PRIVÉE (GMAIL) */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0f172a 0%, #0369a1 55%, #0284c7 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .auth-card {
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 32px 26px;
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .auth-card h2 {
+      font-size: 20px;
+      font-weight: 800;
+      color: #0f172a;
+    }
+    .auth-card p {
+      font-size: 13px;
+      color: #475569;
+      line-height: 1.5;
+    }
+    .btn-google {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+      transition: all 0.15s;
+    }
+    .btn-google:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-google:active { transform: scale(0.98); }
+    .auth-error {
+      display: none;
+      width: 100%;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      text-align: left;
+      line-height: 1.4;
+    }
+    .sync-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .sync-pill.saving {
+      background: #fffbeb;
+      color: #b45309;
+      border-color: #fde68a;
+    }
+    .sync-pill.error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
   </style>
 </head>
 <body>
+  <!-- PORTAIL D'ACCÈS PRIVÉ GOOGLE -->
+  <div id="auth-gate">
+    <div class="auth-card">
+      <div style="font-size:44px; line-height:1;">🏡</div>
+      <h2>Notre Duplex — 57 rue Louis Lumière</h2>
+      <p>Accès privé réservé à <strong>Maëva & Vincent</strong>.<br/>Connecte-toi avec ton compte Gmail pour consulter et sauvegarder nos plans en temps réel.</p>
+      <div id="auth-loading" style="font-size:13px; color:#0284c7; font-weight:600; padding:8px;">
+        ⏳ Vérification de la session...
+      </div>
+      <button id="btn-google-login" class="btn-google" style="display:none;" onclick="window.loginWithGoogle && window.loginWithGoogle()">
+        <svg width="20" height="20" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        Se connecter avec Google
+      </button>
+      <div id="auth-error" class="auth-error"></div>
+    </div>
+  </div>
+
   <header>
     <div class="brand">
       <h1>🏡 57 rue Louis Lumière</h1>
       <span>Duplex T4 (3e & 4e étage) • 86,40 m² + 12,20 m² balcons</span>
     </div>
     <div class="toolbar">
+      <span id="sync-badge" class="sync-pill" style="display:none;">☁️ Synchronisé</span>
       <div class="floor-tabs">
         <button class="floor-tab" id="view-3e" onclick="setView('3e')">3e (Jour)</button>
         <button class="floor-tab" id="view-4e" onclick="setView('4e')">4e (Nuit)</button>
@@ -426,7 +538,8 @@
       <button class="btn active desktop-only" id="toggle-portes" onclick="toggleLayer('portes')">Portes</button>
       <button class="btn desktop-only" id="btn-ruler" onclick="toggleRuler()">📏 Règle</button>
       <button class="btn" onclick="openOriginalModal()">🗺️ Plan</button>
-      <button class="btn btn-share" onclick="openShareModal()">💌 Partager le plan</button>
+      <button class="btn btn-share" onclick="openShareModal()">💌 Partager</button>
+      <button class="btn" id="btn-logout" style="display:none; padding:6px 9px;" title="Se déconnecter" onclick="window.logoutFirebase && window.logoutFirebase()">🚪</button>
     </div>
   </header>
 
@@ -1237,7 +1350,7 @@
       }, 'image/png');
     }
 
-    function renderFurniture() {
+    function renderFurniture(shouldSave = true) {
       const layer3 = document.getElementById('furniture-layer-3eme');
       const layer4 = document.getElementById('furniture-layer-4eme');
       layer3.innerHTML = '';
@@ -1362,6 +1475,9 @@
 
       localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
       updateUrlState();
+      if (shouldSave && typeof window.savePlanToCloud === 'function') {
+        window.savePlanToCloud();
+      }
     }
 
     // Gestion globale fluide du glisser-déposer (souris + tactile iOS/Android sans perte du doigt)
@@ -1398,6 +1514,9 @@
       if (didMove) {
         localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
         updateUrlState();
+        if (typeof window.savePlanToCloud === 'function') {
+          window.savePlanToCloud();
+        }
       }
     }
 
@@ -1723,12 +1842,13 @@
       renderFurniture();
     }
 
-    if (!loadFromUrl()) {
+    // État initial en attendant la synchro Firebase (sans sauvegarder avant connexion)
+    const hasUrlPlan = loadFromUrl();
+    if (!hasUrlPlan) {
       const saved = localStorage.getItem('lumiere_duplex_furniture');
       if (saved) {
         try {
           const parsed = JSON.parse(saved);
-          // Si l'utilisateur avait encore l'ancien test à 3 meubles, on charge désormais l'inventaire complet des 10 meubles !
           furniture = (Array.isArray(parsed) && parsed.length >= 6) ? parsed : getPresetLayout(1);
         } catch (e) {
           furniture = getPresetLayout(1);
@@ -1737,7 +1857,219 @@
         furniture = getPresetLayout(1);
       }
     }
-    renderFurniture();
+    window.getFurnitureState = () => furniture;
+    window.isDraggingFurniture = () => Boolean(dragState);
+    window.applyRemoteFurniture = (list) => {
+      furniture = Array.isArray(list) ? list : [];
+      if (selectedId && !furniture.some(f => f.id === selectedId)) {
+        selectFurniture(null);
+      }
+      renderFurniture(false);
+    };
+    window.hasInitialUrlPlan = hasUrlPlan;
+    renderFurniture(false);
+  </script>
+
+  <!-- FIREBASE AUTH (GMAIL) + SAUVEGARDE TEMPS RÉEL -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signInWithRedirect,
+      getRedirectResult,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
+    import {
+      getDatabase,
+      ref,
+      set,
+      onValue
+    } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyBAq7Q1XimRcLPlyCic8-5xtFpSZD7Af5Q",
+      authDomain: "appartement-lumiere.firebaseapp.com",
+      databaseURL: "https://appartement-lumiere-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "appartement-lumiere",
+      storageBucket: "appartement-lumiere.firebasestorage.app",
+      messagingSenderId: "400324795758",
+      appId: "1:400324795758:web:cb3ce7c54c391378bbb57f",
+      measurementId: "G-C10KTS898D"
+    };
+
+    const ALLOWED_EMAILS = [
+      "maeva.devay@gmail.com",
+      "vincent.david.perso@gmail.com"
+    ];
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const planRef = ref(db, "plan_principal");
+
+    const authGate = document.getElementById("auth-gate");
+    const authLoading = document.getElementById("auth-loading");
+    const btnGoogleLogin = document.getElementById("btn-google-login");
+    const authError = document.getElementById("auth-error");
+    const syncBadge = document.getElementById("sync-badge");
+    const btnLogout = document.getElementById("btn-logout");
+
+    let currentUser = null;
+    let unsubscribeDb = null;
+    let lastLocalSaveAt = 0;
+
+    function showAuthError(msg) {
+      authError.textContent = msg;
+      authError.style.display = "block";
+    }
+
+    function setSyncBadge(state, text) {
+      syncBadge.style.display = "inline-flex";
+      syncBadge.className = "sync-pill" + (state ? " " + state : "");
+      syncBadge.textContent = text;
+    }
+
+    function friendlyName(email) {
+      if (!email) return "";
+      if (email.toLowerCase().startsWith("maeva")) return "Maëva";
+      if (email.toLowerCase().startsWith("vincent")) return "Vincent";
+      return email.split("@")[0];
+    }
+
+    window.loginWithGoogle = async () => {
+      authError.style.display = "none";
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        if (err.code === "auth/popup-blocked" || err.code === "auth/operation-not-supported-in-this-environment") {
+          try {
+            await signInWithRedirect(auth, provider);
+          } catch (redirErr) {
+            showAuthError("Erreur de connexion : " + redirErr.message);
+          }
+        } else if (err.code === "auth/unauthorized-domain") {
+          showAuthError("Domaine non autorisé dans Firebase. Ajoute « vincenzorpg.github.io » dans Firebase Console → Authentication → Settings → Authorized domains.");
+        } else if (err.code !== "auth/popup-closed-by-user" && err.code !== "auth/cancelled-popup-request") {
+          showAuthError("Erreur de connexion : " + err.message);
+        }
+      }
+    };
+
+    window.logoutFirebase = async () => {
+      if (unsubscribeDb) {
+        unsubscribeDb();
+        unsubscribeDb = null;
+      }
+      await signOut(auth);
+    };
+
+    window.savePlanToCloud = async () => {
+      if (!currentUser) return;
+      const now = Date.now();
+      lastLocalSaveAt = now;
+      setSyncBadge("saving", "⏳ Sauvegarde...");
+      try {
+        await set(planRef, {
+          meubles: window.getFurnitureState(),
+          updatedAt: now,
+          updatedBy: currentUser.email.toLowerCase()
+        });
+        setSyncBadge("", "☁️ Sauvegardé");
+      } catch (err) {
+        console.error("Erreur sauvegarde Firebase :", err);
+        setSyncBadge("error", "⚠️ Erreur synchro");
+      }
+    };
+
+    getRedirectResult(auth).catch((err) => {
+      if (err && err.code === "auth/unauthorized-domain") {
+        showAuthError("Domaine non autorisé dans Firebase. Ajoute « vincenzorpg.github.io » dans Authorized domains.");
+      } else if (err) {
+        showAuthError("Erreur de connexion : " + err.message);
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      authLoading.style.display = "none";
+
+      if (!user) {
+        currentUser = null;
+        if (unsubscribeDb) {
+          unsubscribeDb();
+          unsubscribeDb = null;
+        }
+        authGate.style.display = "flex";
+        btnGoogleLogin.style.display = "inline-flex";
+        syncBadge.style.display = "none";
+        btnLogout.style.display = "none";
+        return;
+      }
+
+      const email = (user.email || "").toLowerCase();
+      if (!ALLOWED_EMAILS.includes(email)) {
+        await signOut(auth);
+        authGate.style.display = "flex";
+        btnGoogleLogin.style.display = "inline-flex";
+        showAuthError(`⛔ Accès refusé : le compte ${user.email} n'est pas autorisé. Connecte-toi avec maeva.devay@gmail.com ou vincent.david.perso@gmail.com.`);
+        return;
+      }
+
+      // Accès autorisé !
+      currentUser = user;
+      authError.style.display = "none";
+      authGate.style.display = "none";
+      btnLogout.style.display = "inline-flex";
+      btnLogout.title = `Connecté : ${friendlyName(email)} (${email}) — Cliquer pour déconnecter`;
+      setSyncBadge("saving", "⏳ Connexion base...");
+
+      if (unsubscribeDb) unsubscribeDb();
+      let firstLoad = true;
+      unsubscribeDb = onValue(planRef, (snapshot) => {
+        if (!snapshot.exists()) {
+          // Base vide au tout premier lancement : on pousse le plan initial
+          window.savePlanToCloud();
+          firstLoad = false;
+          return;
+        }
+
+        const data = snapshot.val();
+        if (firstLoad && window.hasInitialUrlPlan) {
+          // Si ouvert via un lien partagé ?p=..., on propose/sauvegarde ou on garde la base
+          firstLoad = false;
+        } else {
+          firstLoad = false;
+        }
+
+        // Ne pas interrompre un glisser-déposer en cours sur cet appareil
+        if (window.isDraggingFurniture && window.isDraggingFurniture()) return;
+
+        // Ignorer notre propre écho immédiat
+        if (data.updatedAt && data.updatedAt === lastLocalSaveAt) {
+          setSyncBadge("", "☁️ Sauvegardé");
+          return;
+        }
+
+        if (data && (Array.isArray(data.meubles) || data.updatedAt)) {
+          window.applyRemoteFurniture(Array.isArray(data.meubles) ? data.meubles : []);
+          setSyncBadge("", "☁️ Synchronisé");
+          if (data.updatedBy && data.updatedBy !== email) {
+            if (typeof showToast === "function") {
+              showToast(`🔄 Plan mis à jour en direct par ${friendlyName(data.updatedBy)}`);
+            }
+          }
+        } else {
+          setSyncBadge("", "☁️ Synchronisé");
+        }
+      }, (err) => {
+        console.error("Erreur lecture Firebase :", err);
+        setSyncBadge("error", "⚠️ Accès base refusé");
+      });
+    });
   </script>
 </body>
 </html>
