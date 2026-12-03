@@ -1239,6 +1239,44 @@
     </div>
   </div>
 
+  <!-- Modal Modifier un meuble de l'inventaire -->
+  <div class="modal-backdrop" id="inv-edit-modal">
+    <div class="modal" style="width:460px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="font-size:15px;">✏️ Modifier le meuble (Inventaire + Plan)</h3>
+        <button class="btn" onclick="closeInvEditModal()">✕ Fermer</button>
+      </div>
+      <div class="form-group">
+        <label>Nom du meuble</label>
+        <input type="text" id="inv-edit-name" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Largeur (cm)</label>
+          <input type="number" id="inv-edit-w" min="10" max="600" />
+        </div>
+        <div class="form-group">
+          <label>Profondeur (cm)</label>
+          <input type="number" id="inv-edit-h" min="10" max="600" />
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Couleur</label>
+        <div class="color-palette" id="inv-edit-palette"></div>
+        <input type="hidden" id="inv-edit-color" value="#fde68a" />
+      </div>
+      <div class="form-group">
+        <label>Icône (Maëva, David, Meuble...)</label>
+        <div class="icon-picker" id="inv-edit-icons"></div>
+        <input type="hidden" id="inv-edit-icon" value="" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+        <button class="btn" onclick="closeInvEditModal()">Annuler</button>
+        <button class="btn btn-primary" onclick="saveInvEditModal()">💾 Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Import/Export JSON -->
   <div class="modal-backdrop" id="json-modal">
     <div class="modal">
@@ -1875,9 +1913,10 @@
       return { x: Math.round(transformed.x), y: Math.round(transformed.y) };
     }
 
-    function addPreset(name, w, h, floor, color, icon = '') {
+    function addPreset(name, w, h, floor, color, icon = '', invId = '') {
       const item = {
         id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        invId,
         name,
         icon,
         w,
@@ -1931,23 +1970,18 @@
         btn.style.borderColor = item.color || '#f472b6';
         btn.style.paddingRight = '38px';
         btn.innerHTML = `<strong>${item.icon || '📦'} ${item.name}</strong><small>${item.w} × ${item.h} cm (${item.floor === '3eme' ? '3e' : '4e'})</small>`;
-        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color, item.icon || '');
+        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color, item.icon || '', item.id);
 
         const actions = document.createElement('div');
         actions.className = 'inv-actions';
 
         const editBtn = document.createElement('button');
         editBtn.className = 'inv-edit';
-        editBtn.title = 'Renommer dans l\'inventaire';
+        editBtn.title = 'Modifier nom, icône, couleur (Inventaire + Plan)';
         editBtn.textContent = '✏️';
         editBtn.onclick = (e) => {
           e.stopPropagation();
-          const newName = prompt('Nouveau nom pour ce meuble dans l\'inventaire :', item.name);
-          if (newName && newName.trim()) {
-            item.name = newName.trim();
-            renderInventory(true);
-            showToast(`✏️ Renommé en « ${item.name} »`);
-          }
+          openInvEditModal(item.id);
         };
 
         const delBtn = document.createElement('button');
@@ -2029,6 +2063,19 @@
       { icon: '', label: 'Sans icône' }
     ];
 
+    function syncPaletteHighlight(containerId, activeColor) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      const target = (activeColor || '').toLowerCase();
+      el.querySelectorAll('.color-swatch').forEach(b => {
+        b.classList.toggle('active', (b.getAttribute('data-hex') || '').toLowerCase() === target);
+      });
+      const free = el.querySelector('.color-free');
+      if (free && document.activeElement !== free && /^#[0-9a-f]{6}$/i.test(target)) {
+        free.value = target;
+      }
+    }
+
     function renderPalettePicker(containerId, activeColor, onPick) {
       const el = document.getElementById(containerId);
       if (!el) return;
@@ -2036,10 +2083,15 @@
       COLOR_PALETTE.forEach(c => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.setAttribute('data-hex', c.hex);
         b.className = 'color-swatch' + ((activeColor || '').toLowerCase() === c.hex.toLowerCase() ? ' active' : '');
         b.style.backgroundColor = c.hex;
         b.title = c.label;
-        b.onclick = () => onPick(c.hex);
+        b.onclick = (e) => {
+          e.stopPropagation();
+          syncPaletteHighlight(containerId, c.hex);
+          onPick(c.hex);
+        };
         el.appendChild(b);
       });
       const freeInput = document.createElement('input');
@@ -2047,8 +2099,20 @@
       freeInput.className = 'color-free';
       freeInput.title = 'Choisir une couleur personnalisée';
       freeInput.value = /^#[0-9a-f]{6}$/i.test(activeColor || '') ? activeColor : '#fde68a';
-      freeInput.oninput = (e) => onPick(e.target.value);
+      freeInput.addEventListener('click', (e) => e.stopPropagation());
+      freeInput.addEventListener('input', (e) => {
+        syncPaletteHighlight(containerId, e.target.value);
+        onPick(e.target.value);
+      });
       el.appendChild(freeInput);
+    }
+
+    function syncIconHighlight(containerId, activeIcon) {
+      const el = document.getElementById(containerId);
+      if (!el) return;
+      el.querySelectorAll('.icon-btn').forEach(b => {
+        b.classList.toggle('active', (b.getAttribute('data-icon') || '') === (activeIcon || ''));
+      });
     }
 
     function renderIconPicker(containerId, activeIcon, onPick) {
@@ -2058,6 +2122,7 @@
       ICON_CHOICES.forEach(ic => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.setAttribute('data-icon', ic.icon);
         b.className = 'icon-btn' + ((activeIcon || '') === ic.icon ? ' active' : '');
         b.title = ic.label;
         if (ic.icon === '👩') b.textContent = '👩 Maëva';
@@ -2065,24 +2130,88 @@
         else if (ic.icon === '💑') b.textContent = '💑 Nous';
         else if (ic.icon === '') b.textContent = '∅';
         else b.textContent = ic.icon;
-        b.onclick = () => onPick(ic.icon);
+        b.onclick = (e) => {
+          e.stopPropagation();
+          syncIconHighlight(containerId, ic.icon);
+          onPick(ic.icon);
+        };
         el.appendChild(b);
       });
     }
 
-    function setCustomColor(hex) {
-      document.getElementById('custom-color').value = hex;
-      renderPalettePicker('custom-palette', hex, setCustomColor);
+    let editingInvId = null;
+    function openInvEditModal(invId) {
+      const item = inventory.find(i => i.id === invId);
+      if (!item) return;
+      editingInvId = invId;
+      document.getElementById('inv-edit-name').value = item.name || '';
+      document.getElementById('inv-edit-w').value = item.w || 100;
+      document.getElementById('inv-edit-h').value = item.h || 60;
+      document.getElementById('inv-edit-color').value = item.color || '#fde68a';
+      document.getElementById('inv-edit-icon').value = item.icon || '';
+      renderPalettePicker('inv-edit-palette', item.color || '#fde68a', (hex) => {
+        document.getElementById('inv-edit-color').value = hex;
+      });
+      renderIconPicker('inv-edit-icons', item.icon || '', (ic) => {
+        document.getElementById('inv-edit-icon').value = ic;
+      });
+      document.getElementById('inv-edit-modal').style.display = 'flex';
     }
 
-    function setCustomIcon(ic) {
-      document.getElementById('custom-icon').value = ic;
-      renderIconPicker('custom-icons', ic, setCustomIcon);
+    function closeInvEditModal() {
+      editingInvId = null;
+      document.getElementById('inv-edit-modal').style.display = 'none';
+    }
+
+    function saveInvEditModal() {
+      const item = inventory.find(i => i.id === editingInvId);
+      if (!item) return;
+      const oldName = item.name;
+      const newName = document.getElementById('inv-edit-name').value.trim() || item.name;
+      const newW = parseInt(document.getElementById('inv-edit-w').value, 10) || item.w;
+      const newH = parseInt(document.getElementById('inv-edit-h').value, 10) || item.h;
+      const newColor = document.getElementById('inv-edit-color').value || item.color;
+      const newIcon = document.getElementById('inv-edit-icon').value || '';
+
+      item.name = newName;
+      item.w = newW;
+      item.h = newH;
+      item.color = newColor;
+      item.icon = newIcon;
+      renderInventory(true);
+
+      // Mettre aussi à jour automatiquement les meubles correspondants déjà posés sur le plan !
+      let updatedOnPlan = 0;
+      furniture.forEach(f => {
+        const matchById = f.invId && f.invId === item.id;
+        const matchByName = (f.name || '').trim().toLowerCase() === (oldName || '').trim().toLowerCase();
+        if (matchById || matchByName) {
+          f.invId = item.id;
+          f.name = newName;
+          f.icon = newIcon;
+          f.color = newColor;
+          updatedOnPlan++;
+        }
+      });
+      if (updatedOnPlan > 0) {
+        renderFurniture(true);
+        if (selectedId) selectFurniture(selectedId);
+      }
+      closeInvEditModal();
+      showToast(updatedOnPlan > 0
+        ? `✅ « ${newName} » mis à jour dans l'inventaire et sur le plan !`
+        : `✅ « ${newName} » mis à jour dans l'inventaire !`);
     }
 
     function initCustomPickers() {
-      setCustomColor(document.getElementById('custom-color').value || '#fde68a');
-      setCustomIcon(document.getElementById('custom-icon').value || '📦');
+      const colorInput = document.getElementById('custom-color');
+      const iconInput = document.getElementById('custom-icon');
+      renderPalettePicker('custom-palette', colorInput.value || '#fde68a', (hex) => {
+        colorInput.value = hex;
+      });
+      renderIconPicker('custom-icons', iconInput.value || '📦', (ic) => {
+        iconInput.value = ic;
+      });
     }
 
     function saveSelectedToInventory() {
@@ -2138,13 +2267,11 @@
       document.getElementById('insp-floor').value = item.floor;
       renderPalettePicker('insp-palette', item.color || '#fde68a', (hex) => {
         item.color = hex;
-        renderPalettePicker('insp-palette', hex, (h) => { item.color = h; renderFurniture(true); selectFurniture(item.id); });
         renderFurniture(true);
       });
       renderIconPicker('insp-icons', item.icon || '', (ic) => {
         item.icon = ic;
         renderFurniture(true);
-        selectFurniture(item.id);
       });
       updateSelectionHighlight();
     }
