@@ -1478,6 +1478,252 @@
       }, 'image/png');
     }
 
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+      return el;
+    }
+
+    function drawFurnitureTopDown(g, item) {
+      const w = item.w, h = item.h;
+      const color = item.color || '#fde68a';
+      const lower = (item.name || '').toLowerCase();
+      const icon = item.icon || '';
+      const isHoriz = w >= h;
+
+      const isMezz = lower.includes('mezzanine') || icon === '🪜';
+      const isBed = !isMezz && (lower.includes('lit') || lower.includes('bed') || icon === '🛏️');
+      const isSofa = lower.includes('clic') || lower.includes('canap') || lower.includes('sofa') || icon === '🛋️';
+      const isDesk = lower.includes('bureau') || lower.includes('gaming') || lower.includes('desk') || icon === '🖥️';
+      const isTable = lower.includes('table') || icon === '🍽️';
+      const isShelf = lower.includes('kallax') || lower.includes('etag') || lower.includes('étag') || lower.includes('biblio') || icon === '📚' || icon === '📙';
+      const isWardrobe = lower.includes('armoire') || lower.includes('dressing') || lower.includes('commode') || lower.includes('pax') || icon === '🚪';
+
+      // 1. LIT & MEZZANINE (tête de lit, 2 oreillers blancs, draps + couette rabattue, échelle si mezzanine)
+      if (isBed || isMezz) {
+        const op = isMezz ? 0.62 : 1;
+        const body = svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 6,
+          fill: '#f8fafc', 'fill-opacity': isMezz ? 0.55 : 0.96,
+          stroke: isMezz ? '#7e22ce' : '#334155', 'stroke-width': isMezz ? 2.2 : 1.8,
+          ...(isMezz ? { 'stroke-dasharray': '6,3' } : {})
+        });
+        g.appendChild(body);
+
+        const detailG = svgEl('g', { opacity: op });
+        if (isHoriz) {
+          // Tête de lit à gauche
+          detailG.appendChild(svgEl('rect', { x: 0, y: 0, width: 10, height: h, rx: 3, fill: '#475569' }));
+          // Couette / couverture (65% côté droit)
+          const covX = Math.round(w * 0.34);
+          detailG.appendChild(svgEl('rect', { x: covX, y: 3, width: w - covX - 3, height: h - 6, rx: 5, fill: color, stroke: '#475569', 'stroke-width': 1 }));
+          // Revers blanc plié de la couverture
+          detailG.appendChild(svgEl('rect', { x: covX - 9, y: 4, width: 13, height: h - 8, rx: 3, fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1 }));
+          // Ligne de pliure douce sur la couette
+          detailG.appendChild(svgEl('line', { x1: covX + 18, y1: 8, x2: covX + 18, y2: h - 8, stroke: '#ffffff', 'stroke-opacity': 0.5, 'stroke-width': 1.5 }));
+          // Oreillers (2 si lit double, 1 si lit simple)
+          const nbPillows = h >= 110 ? 2 : 1;
+          const pH = nbPillows === 2 ? Math.round((h - 24) / 2) : Math.round(h - 22);
+          const pW = Math.min(36, Math.round(w * 0.2));
+          for (let i = 0; i < nbPillows; i++) {
+            const py = 10 + i * (pH + 6);
+            detailG.appendChild(svgEl('rect', { x: 14, y: py, width: pW, height: pH, rx: 7, fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.2 }));
+            detailG.appendChild(svgEl('line', { x1: 14 + pW * 0.5, y1: py + 6, x2: 14 + pW * 0.5, y2: py + pH - 6, stroke: '#e2e8f0', 'stroke-width': 1.2 }));
+          }
+        } else {
+          // Tête de lit en haut
+          detailG.appendChild(svgEl('rect', { x: 0, y: 0, width: w, height: 10, rx: 3, fill: '#475569' }));
+          // Couette / couverture (65% côté bas)
+          const covY = Math.round(h * 0.34);
+          detailG.appendChild(svgEl('rect', { x: 3, y: covY, width: w - 6, height: h - covY - 3, rx: 5, fill: color, stroke: '#475569', 'stroke-width': 1 }));
+          // Revers blanc plié de la couverture
+          detailG.appendChild(svgEl('rect', { x: 4, y: covY - 9, width: w - 8, height: 13, rx: 3, fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1 }));
+          detailG.appendChild(svgEl('line', { x1: 8, y1: covY + 18, x2: w - 8, y2: covY + 18, stroke: '#ffffff', 'stroke-opacity': 0.5, 'stroke-width': 1.5 }));
+          // Oreillers
+          const nbPillows = w >= 110 ? 2 : 1;
+          const pW = nbPillows === 2 ? Math.round((w - 24) / 2) : Math.round(w - 22);
+          const pH = Math.min(36, Math.round(h * 0.2));
+          for (let i = 0; i < nbPillows; i++) {
+            const px = 10 + i * (pW + 6);
+            detailG.appendChild(svgEl('rect', { x: px, y: 14, width: pW, height: pH, rx: 7, fill: '#ffffff', stroke: '#94a3b8', 'stroke-width': 1.2 }));
+            detailG.appendChild(svgEl('line', { x1: px + 6, y1: 14 + pH * 0.5, x2: px + pW - 6, y2: 14 + pH * 0.5, stroke: '#e2e8f0', 'stroke-width': 1.2 }));
+          }
+        }
+
+        if (isMezz) {
+          // 4 poteaux d'angle + petite échelle latérale
+          [[2, 2], [w - 10, 2], [2, h - 10], [w - 10, h - 10]].forEach(([px, py]) => {
+            detailG.appendChild(svgEl('rect', { x: px, y: py, width: 8, height: 8, rx: 1, fill: '#6b21a8' }));
+          });
+          // Échelle en bas à droite
+          detailG.appendChild(svgEl('rect', { x: w - 36, y: h - 4, width: 28, height: 10, rx: 2, fill: '#e9d5ff', stroke: '#6b21a8', 'stroke-width': 1.3 }));
+          detailG.appendChild(svgEl('line', { x1: w - 27, y1: h - 4, x2: w - 27, y2: h + 6, stroke: '#6b21a8', 'stroke-width': 1.2 }));
+          detailG.appendChild(svgEl('line', { x1: w - 17, y1: h - 4, x2: w - 17, y2: h + 6, stroke: '#6b21a8', 'stroke-width': 1.2 }));
+        }
+        g.appendChild(detailG);
+        return;
+      }
+
+      // 2. CLIC-CLAC / CANAPÉ (dossier, accoudoirs, coussins d'assise + petits coussins déco)
+      if (isSofa) {
+        g.appendChild(svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 8,
+          fill: color, 'fill-opacity': 0.94, stroke: '#334155', 'stroke-width': 1.8
+        }));
+        if (isHoriz) {
+          // Dossier en haut + accoudoirs gauche/droite
+          const backH = Math.min(26, Math.round(h * 0.22));
+          g.appendChild(svgEl('rect', { x: 4, y: 4, width: w - 8, height: backH, rx: 6, fill: '#ffffff', 'fill-opacity': 0.35, stroke: '#475569', 'stroke-width': 1 }));
+          // Séparations coussins
+          g.appendChild(svgEl('line', { x1: w / 3, y1: backH + 5, x2: w / 3, y2: h - 4, stroke: '#475569', 'stroke-opacity': 0.5, 'stroke-width': 1.2 }));
+          g.appendChild(svgEl('line', { x1: (w * 2) / 3, y1: backH + 5, x2: (w * 2) / 3, y2: h - 4, stroke: '#475569', 'stroke-opacity': 0.5, 'stroke-width': 1.2 }));
+          // 2 petits coussins déco en biais
+          g.appendChild(svgEl('rect', { x: 10, y: backH + 8, width: 22, height: 22, rx: 5, fill: '#ffffff', 'fill-opacity': 0.78, stroke: '#64748b', 'stroke-width': 1, transform: `rotate(-12 21 ${backH + 19})` }));
+          g.appendChild(svgEl('rect', { x: w - 32, y: backH + 8, width: 22, height: 22, rx: 5, fill: '#ffffff', 'fill-opacity': 0.78, stroke: '#64748b', 'stroke-width': 1, transform: `rotate(12 ${w - 21} ${backH + 19})` }));
+        } else {
+          // Dossier à gauche
+          const backW = Math.min(26, Math.round(w * 0.22));
+          g.appendChild(svgEl('rect', { x: 4, y: 4, width: backW, height: h - 8, rx: 6, fill: '#ffffff', 'fill-opacity': 0.35, stroke: '#475569', 'stroke-width': 1 }));
+          g.appendChild(svgEl('line', { x1: backW + 5, y1: h / 3, x2: w - 4, y2: h / 3, stroke: '#475569', 'stroke-opacity': 0.5, 'stroke-width': 1.2 }));
+          g.appendChild(svgEl('line', { x1: backW + 5, y1: (h * 2) / 3, x2: w - 4, y2: (h * 2) / 3, stroke: '#475569', 'stroke-opacity': 0.5, 'stroke-width': 1.2 }));
+          g.appendChild(svgEl('rect', { x: backW + 8, y: 10, width: 22, height: 22, rx: 5, fill: '#ffffff', 'fill-opacity': 0.78, stroke: '#64748b', 'stroke-width': 1, transform: `rotate(12 ${backW + 19} 21)` }));
+          g.appendChild(svgEl('rect', { x: backW + 8, y: h - 32, width: 22, height: 22, rx: 5, fill: '#ffffff', 'fill-opacity': 0.78, stroke: '#64748b', 'stroke-width': 1, transform: `rotate(-12 ${backW + 19} ${h - 21})` }));
+        }
+        return;
+      }
+
+      // 3. BUREAU GAMING (plateau, tapis XXL, double écran, clavier, souris + fauteuil gaming devant)
+      if (isDesk) {
+        // Fauteuil gaming en vue de dessus (devant le bureau)
+        if (isHoriz) {
+          g.appendChild(svgEl('rect', { x: w / 2 - 22, y: h - 10, width: 44, height: 34, rx: 10, fill: '#1e293b', stroke: '#0f172a', 'stroke-width': 1.5 }));
+          g.appendChild(svgEl('rect', { x: w / 2 - 18, y: h + 14, width: 36, height: 10, rx: 5, fill: '#ef4444' }));
+        } else {
+          g.appendChild(svgEl('rect', { x: w - 10, y: h / 2 - 22, width: 34, height: 44, rx: 10, fill: '#1e293b', stroke: '#0f172a', 'stroke-width': 1.5 }));
+          g.appendChild(svgEl('rect', { x: w + 14, y: h / 2 - 18, width: 10, height: 36, rx: 5, fill: '#ef4444' }));
+        }
+        // Plateau du bureau
+        g.appendChild(svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 5,
+          fill: color, 'fill-opacity': 0.94, stroke: '#1e293b', 'stroke-width': 1.8
+        }));
+        if (isHoriz) {
+          // Tapis de souris XXL
+          g.appendChild(svgEl('rect', { x: w * 0.2, y: h * 0.38, width: w * 0.6, height: h * 0.45, rx: 4, fill: '#1e293b', 'fill-opacity': 0.85 }));
+          // Double écran
+          g.appendChild(svgEl('rect', { x: w * 0.2, y: 10, width: w * 0.28, height: 7, rx: 2, fill: '#0f172a', transform: `rotate(8 ${w * 0.34} 13)` }));
+          g.appendChild(svgEl('rect', { x: w * 0.52, y: 10, width: w * 0.28, height: 7, rx: 2, fill: '#0f172a', transform: `rotate(-8 ${w * 0.66} 13)` }));
+          // Clavier + Souris
+          g.appendChild(svgEl('rect', { x: w * 0.32, y: h * 0.52, width: w * 0.28, height: 13, rx: 2, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 0.8 }));
+          g.appendChild(svgEl('ellipse', { cx: w * 0.68, cy: h * 0.58, rx: 5, ry: 8, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 0.8 }));
+        } else {
+          // Tapis de souris XXL vertical
+          g.appendChild(svgEl('rect', { x: w * 0.38, y: h * 0.2, width: w * 0.45, height: h * 0.6, rx: 4, fill: '#1e293b', 'fill-opacity': 0.85 }));
+          // Double écran à gauche
+          g.appendChild(svgEl('rect', { x: 10, y: h * 0.2, width: 7, height: h * 0.28, rx: 2, fill: '#0f172a', transform: `rotate(-8 13 ${h * 0.34})` }));
+          g.appendChild(svgEl('rect', { x: 10, y: h * 0.52, width: 7, height: h * 0.28, rx: 2, fill: '#0f172a', transform: `rotate(8 13 ${h * 0.66})` }));
+          // Clavier + Souris
+          g.appendChild(svgEl('rect', { x: w * 0.52, y: h * 0.32, width: 13, height: h * 0.28, rx: 2, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 0.8 }));
+          g.appendChild(svgEl('ellipse', { cx: w * 0.58, cy: h * 0.68, rx: 8, ry: 5, fill: '#f8fafc', stroke: '#475569', 'stroke-width': 0.8 }));
+        }
+        return;
+      }
+
+      // 4. TABLE À MANGER + 4 CHAISES VUE DE DESSUS
+      if (isTable) {
+        const hasChairs = lower.includes('ch') || (Math.max(w, h) >= 120);
+        if (hasChairs) {
+          const chairs = isHoriz
+            ? [
+                { x: w * 0.16, y: -22, cw: 40, ch: 22, back: 'top' },
+                { x: w * 0.58, y: -22, cw: 40, ch: 22, back: 'top' },
+                { x: w * 0.16, y: h, cw: 40, ch: 22, back: 'bottom' },
+                { x: w * 0.58, y: h, cw: 40, ch: 22, back: 'bottom' }
+              ]
+            : [
+                { x: -22, y: h * 0.16, cw: 22, ch: 40, back: 'left' },
+                { x: -22, y: h * 0.58, cw: 22, ch: 40, back: 'left' },
+                { x: w, y: h * 0.16, cw: 22, ch: 40, back: 'right' },
+                { x: w, y: h * 0.58, cw: 22, ch: 40, back: 'right' }
+              ];
+          chairs.forEach(c => {
+            g.appendChild(svgEl('rect', { x: c.x, y: c.y, width: c.cw, height: c.ch, rx: 6, fill: '#fef3c7', stroke: '#92400e', 'stroke-width': 1.3 }));
+            // Dossier courbé de la chaise
+            if (c.back === 'top') g.appendChild(svgEl('rect', { x: c.x + 2, y: c.y, width: c.cw - 4, height: 6, rx: 3, fill: '#b45309' }));
+            if (c.back === 'bottom') g.appendChild(svgEl('rect', { x: c.x + 2, y: c.y + c.ch - 6, width: c.cw - 4, height: 6, rx: 3, fill: '#b45309' }));
+            if (c.back === 'left') g.appendChild(svgEl('rect', { x: c.x, y: c.y + 2, width: 6, height: c.ch - 4, rx: 3, fill: '#b45309' }));
+            if (c.back === 'right') g.appendChild(svgEl('rect', { x: c.x + c.cw - 6, y: c.y + 2, width: 6, height: c.ch - 4, rx: 3, fill: '#b45309' }));
+          });
+        }
+        // Plateau de la table
+        g.appendChild(svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 6,
+          fill: color, 'fill-opacity': 0.96, stroke: '#78350f', 'stroke-width': 2
+        }));
+        // Léger cadre intérieur bois + centre de table
+        g.appendChild(svgEl('rect', { x: 6, y: 6, width: w - 12, height: h - 12, rx: 3, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.45, 'stroke-width': 1.2 }));
+        g.appendChild(svgEl('circle', { cx: w / 2, cy: h / 2, r: Math.min(12, Math.min(w, h) * 0.14), fill: '#bbf7d0', stroke: '#15803d', 'stroke-width': 1 }));
+        return;
+      }
+
+      // 5. KALLAX / ÉTAGÈRE (cases / compartiments en vue de dessus)
+      if (isShelf) {
+        g.appendChild(svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 3,
+          fill: color, 'fill-opacity': 0.95, stroke: '#334155', 'stroke-width': 1.8
+        }));
+        const count = lower.includes('2×2') || lower.includes('2x2') ? 2 : 3;
+        if (isHoriz) {
+          const step = w / count;
+          for (let i = 1; i < count; i++) {
+            g.appendChild(svgEl('line', { x1: step * i, y1: 2, x2: step * i, y2: h - 2, stroke: '#475569', 'stroke-width': 1.4 }));
+          }
+          for (let i = 0; i < count; i++) {
+            g.appendChild(svgEl('rect', { x: step * i + 4, y: 4, width: step - 8, height: h - 8, rx: 2, fill: '#ffffff', 'fill-opacity': 0.3 }));
+          }
+        } else {
+          const step = h / count;
+          for (let i = 1; i < count; i++) {
+            g.appendChild(svgEl('line', { x1: 2, y1: step * i, x2: w - 2, y2: step * i, stroke: '#475569', 'stroke-width': 1.4 }));
+          }
+          for (let i = 0; i < count; i++) {
+            g.appendChild(svgEl('rect', { x: 4, y: step * i + 4, width: w - 8, height: step - 8, rx: 2, fill: '#ffffff', 'fill-opacity': 0.3 }));
+          }
+        }
+        return;
+      }
+
+      // 6. ARMOIRE / DRESSING / COMMODE (caisson + tringle en filigrane + portes & poignées)
+      if (isWardrobe) {
+        g.appendChild(svgEl('rect', {
+          class: 'furn-body', width: w, height: h, rx: 4,
+          fill: color, 'fill-opacity': 0.95, stroke: '#334155', 'stroke-width': 1.8
+        }));
+        if (isHoriz) {
+          g.appendChild(svgEl('line', { x1: 6, y1: h / 2, x2: w - 6, y2: h / 2, stroke: '#475569', 'stroke-dasharray': '4,3', 'stroke-width': 1.2 }));
+          g.appendChild(svgEl('line', { x1: w / 2, y1: h - 6, x2: w / 2, y2: h, stroke: '#1e293b', 'stroke-width': 1.5 }));
+          g.appendChild(svgEl('rect', { x: w / 2 - 12, y: h - 3, width: 8, height: 3, rx: 1, fill: '#1e293b' }));
+          g.appendChild(svgEl('rect', { x: w / 2 + 4, y: h - 3, width: 8, height: 3, rx: 1, fill: '#1e293b' }));
+        } else {
+          g.appendChild(svgEl('line', { x1: w / 2, y1: 6, x2: w / 2, y2: h - 6, stroke: '#475569', 'stroke-dasharray': '4,3', 'stroke-width': 1.2 }));
+          g.appendChild(svgEl('line', { x1: w - 6, y1: h / 2, x2: w, y2: h / 2, stroke: '#1e293b', 'stroke-width': 1.5 }));
+          g.appendChild(svgEl('rect', { x: w - 3, y: h / 2 - 12, width: 3, height: 8, rx: 1, fill: '#1e293b' }));
+          g.appendChild(svgEl('rect', { x: w - 3, y: h / 2 + 4, width: 3, height: 8, rx: 1, fill: '#1e293b' }));
+        }
+        return;
+      }
+
+      // 7. MEUBLE GÉNÉRIQUE (cadre élégant avec biseau intérieur + bord avant)
+      g.appendChild(svgEl('rect', {
+        class: 'furn-body', width: w, height: h, rx: 5,
+        fill: color, 'fill-opacity': 0.92, stroke: '#1e293b', 'stroke-width': 1.8
+      }));
+      if (w > 24 && h > 24) {
+        g.appendChild(svgEl('rect', { x: 4, y: 4, width: w - 8, height: h - 8, rx: 3, fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.45, 'stroke-width': 1 }));
+      }
+      g.appendChild(svgEl('line', { x1: 6, y1: h - 4, x2: w - 6, y2: h - 4, stroke: '#475569', 'stroke-width': 1.5 }));
+    }
+
     function renderFurniture(shouldSave = true) {
       const layer3 = document.getElementById('furniture-layer-3eme');
       const layer4 = document.getElementById('furniture-layer-4eme');
@@ -1491,86 +1737,51 @@
         g.setAttribute('transform', `translate(${item.x}, ${item.y}) rotate(${item.rot || 0}, ${item.w / 2}, ${item.h / 2})`);
 
         // Zone tactile élargie
-        const hitRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        hitRect.setAttribute('x', -8);
-        hitRect.setAttribute('y', -8);
-        hitRect.setAttribute('width', item.w + 16);
-        hitRect.setAttribute('height', item.h + 16);
-        hitRect.setAttribute('fill', 'transparent');
+        const hitRect = svgEl('rect', { x: -8, y: -8, width: item.w + 16, height: item.h + 16, fill: 'transparent' });
         g.appendChild(hitRect);
 
-        const lower = item.name.toLowerCase();
-        const isMezz = lower.includes('mezzanine');
-        const isTableWithChairs = lower.includes('table') && lower.includes('ch');
+        // Dessin architectural en vue de dessus !
+        drawFurnitureTopDown(g, item);
 
-        // Si c'est la Table à manger avec ses 4 chaises, on dessine aussi les 4 chaises autour !
-        if (isTableWithChairs) {
-          const isHoriz = item.w >= item.h;
-          const chairPositions = isHoriz
-            ? [
-                { x: item.w * 0.18, y: -18, w: 42, h: 18 },
-                { x: item.w * 0.56, y: -18, w: 42, h: 18 },
-                { x: item.w * 0.18, y: item.h, w: 42, h: 18 },
-                { x: item.w * 0.56, y: item.h, w: 42, h: 18 }
-              ]
-            : [
-                { x: -18, y: item.h * 0.18, w: 18, h: 42 },
-                { x: -18, y: item.h * 0.56, w: 18, h: 42 },
-                { x: item.w, y: item.h * 0.18, w: 18, h: 42 },
-                { x: item.w, y: item.h * 0.56, w: 18, h: 42 }
-              ];
-          chairPositions.forEach(ch => {
-            const cRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-            cRect.setAttribute('x', ch.x);
-            cRect.setAttribute('y', ch.y);
-            cRect.setAttribute('width', ch.w);
-            cRect.setAttribute('height', ch.h);
-            cRect.setAttribute('rx', '4');
-            cRect.setAttribute('fill', '#fef3c7');
-            cRect.setAttribute('stroke', '#b45309');
-            cRect.setAttribute('stroke-width', '1.3');
-            g.appendChild(cRect);
-          });
+        // Étiquette lisible (badge blanc semi-transparent discret au centre)
+        const displayName = (item.icon && !item.name.startsWith(item.icon)) ? `${item.icon} ${item.name}` : item.name;
+        const fontSize = Math.min(12.5, Math.max(8.5, Math.min(item.w, item.h) / 4.6));
+        const dimSize = Math.min(10.5, Math.max(7.5, Math.min(item.w, item.h) / 5.6));
+        const pillW = Math.min(item.w - 6, Math.max(54, displayName.length * (fontSize * 0.56) + 12));
+        const pillH = fontSize + dimSize + 9;
+
+        if (item.w >= 48 && item.h >= 34) {
+          g.appendChild(svgEl('rect', {
+            x: (item.w - pillW) / 2,
+            y: (item.h - pillH) / 2,
+            width: pillW,
+            height: pillH,
+            rx: 5,
+            fill: '#ffffff',
+            'fill-opacity': 0.78,
+            stroke: '#cbd5e1',
+            'stroke-width': 0.7
+          }));
         }
 
-        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        rect.setAttribute('class', 'furn-body');
-        rect.setAttribute('width', item.w);
-        rect.setAttribute('height', item.h);
-        rect.setAttribute('rx', '4');
-        rect.setAttribute('fill', item.color || '#fde68a');
-        rect.setAttribute('fill-opacity', isMezz ? '0.55' : '0.88');
-        rect.setAttribute('stroke', isMezz ? '#7e22ce' : '#1e293b');
-        rect.setAttribute('stroke-width', isMezz ? '2.2' : '1.8');
-        if (isMezz) rect.setAttribute('stroke-dasharray', '6,3');
-        g.appendChild(rect);
-
-        const frontLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-        frontLine.setAttribute('x1', 6);
-        frontLine.setAttribute('y1', item.h - 4);
-        frontLine.setAttribute('x2', item.w - 6);
-        frontLine.setAttribute('y2', item.h - 4);
-        frontLine.setAttribute('stroke', '#475569');
-        frontLine.setAttribute('stroke-width', '1.5');
-        g.appendChild(frontLine);
-
-        const label = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        label.setAttribute('x', item.w / 2);
-        label.setAttribute('y', item.h / 2 - 2);
-        label.setAttribute('text-anchor', 'middle');
-        label.setAttribute('font-size', Math.min(13, Math.max(9, Math.min(item.w, item.h) / 4.2)));
-        label.setAttribute('font-weight', '700');
-        label.setAttribute('fill', '#0f172a');
-        const displayName = (item.icon && !item.name.startsWith(item.icon)) ? `${item.icon} ${item.name}` : item.name;
+        const label = svgEl('text', {
+          x: item.w / 2,
+          y: item.h / 2 - 2,
+          'text-anchor': 'middle',
+          'font-size': fontSize,
+          'font-weight': '700',
+          fill: '#0f172a'
+        });
         label.textContent = displayName;
         g.appendChild(label);
 
-        const dims = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        dims.setAttribute('x', item.w / 2);
-        dims.setAttribute('y', item.h / 2 + 11);
-        dims.setAttribute('text-anchor', 'middle');
-        dims.setAttribute('font-size', Math.min(11, Math.max(8, Math.min(item.w, item.h) / 5.2)));
-        dims.setAttribute('fill', '#334155');
+        const dims = svgEl('text', {
+          x: item.w / 2,
+          y: item.h / 2 + dimSize + 1,
+          'text-anchor': 'middle',
+          'font-size': dimSize,
+          fill: '#334155'
+        });
         dims.textContent = `${item.w}×${item.h} cm`;
         g.appendChild(dims);
 
