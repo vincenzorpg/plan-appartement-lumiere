@@ -866,22 +866,32 @@
                 <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
               </pattern>
               <pattern id="p-hatch-3" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.5"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="1" opacity="0.55"/>
               </pattern>
-              <!-- Parquet chêne clair (lames 18 × 90 cm) -->
+              <!-- Parquet chêne naturel chaud (inspiré photos Bien'ici : #C8A984 / #BE9C75 / #D4B894) -->
               <pattern id="parquet-3" width="36" height="90" patternUnits="userSpaceOnUse">
-                <rect width="36" height="90" fill="#f5e7cf"/>
-                <rect x="0" y="0" width="18" height="90" fill="#f7ebd6"/>
-                <rect x="18" y="0" width="18" height="90" fill="#f1dfc1"/>
-                <line x1="18" y1="0" x2="18" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
-                <line x1="36" y1="0" x2="36" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
-                <line x1="0" y1="30" x2="18" y2="30" stroke="#dcc39d" stroke-width="0.8"/>
-                <line x1="18" y1="72" x2="36" y2="72" stroke="#dcc39d" stroke-width="0.8"/>
+                <rect width="36" height="90" fill="#c8a984"/>
+                <rect x="0" y="0" width="18" height="90" fill="#d3b692"/>
+                <rect x="18" y="0" width="18" height="90" fill="#c2a078"/>
+                <line x1="18" y1="0" x2="18" y2="90" stroke="#9f7f5b" stroke-width="0.9"/>
+                <line x1="36" y1="0" x2="36" y2="90" stroke="#9f7f5b" stroke-width="0.9"/>
+                <line x1="0" y1="30" x2="18" y2="30" stroke="#a68662" stroke-width="0.8"/>
+                <line x1="18" y1="72" x2="36" y2="72" stroke="#a68662" stroke-width="0.8"/>
               </pattern>
-              <!-- Carrelage Cuisine (carreaux 30 × 30 cm) -->
-              <pattern id="carrelage-3" width="30" height="30" patternUnits="userSpaceOnUse">
-                <rect width="30" height="30" fill="#f1f5f9"/>
-                <path d="M 30 0 L 0 0 0 30" fill="none" stroke="#cbd5e1" stroke-width="1.1"/>
+              <!-- Carrelage Cuisine anthracite-taupe (photo 6 Bien'ici : grands carreaux 45×45 cm #5E5B57) -->
+              <pattern id="carrelage-3" width="45" height="45" patternUnits="userSpaceOnUse">
+                <rect width="45" height="45" fill="#63605c"/>
+                <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#494642" stroke-width="1.3"/>
+              </pattern>
+              <!-- Carrelage Pièces d'eau grège-taupe (photo 3 Bien'ici : #968F87) -->
+              <pattern id="carrelage-eau-3" width="40" height="40" patternUnits="userSpaceOnUse">
+                <rect width="40" height="40" fill="#9a938b"/>
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#7c756e" stroke-width="1.1"/>
+              </pattern>
+              <!-- Dalles Balcon gris pierre extérieur (photos 1/4/5 : #C2C4C3) -->
+              <pattern id="balcon-3" width="45" height="45" patternUnits="userSpaceOnUse">
+                <rect width="45" height="45" fill="#c4c6c5"/>
+                <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#8c9092" stroke-width="1.2"/>
               </pattern>
               <marker id="st-arr-3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
@@ -905,26 +915,35 @@
               </g>
             </g>
 
-            <!-- Sols (Carrelage dans la Cuisine, Parquet partout ailleurs) -->
+            <!-- Sols (Carrelage anthracite Cuisine, Grège Salle d'eau, Parquet chêne chaud Séjour/Buanderie, Dalles Balcon) -->
             <g>
-              <path d="M 90 726 L 273 655 L 403 655 L 586 726 L 586 765 L 515 808 L 161 808 L 90 765 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
-              <polygon points="37,0 228,0 228,218 0,218 0,95 37,95" fill="url(#parquet-3)"/>
+              <path d="M 90 726 L 273 655 L 403 655 L 586 726 L 586 765 L 515 808 L 161 808 L 90 765 Z" fill="url(#balcon-3)" stroke="#9c9282" stroke-width="2.2"/>
+              <polygon points="37,0 228,0 228,218 0,218 0,95 37,95" fill="url(#carrelage-eau-3)"/>
               <polygon points="45,225 228,225 228,278 268,351 45,351" fill="url(#parquet-3)"/>
               <polygon points="0,358 287,358 287,650 273,650 90,721 0,721" fill="url(#carrelage-3)"/>
               <polygon points="235,0 676,0 676,721 586,721 403,650 287,650 287,358 274,351 235,278" fill="url(#parquet-3)"/>
             </g>
 
-            <!-- Gaines, Placards, Plan cuisine L, Radiateurs & Escalier -->
+            <!-- Gaines, Placards blancs mats, Plan cuisine chêne chaud + plaque noire, Radiateurs blancs & Escalier -->
             <g stroke="#64748b" stroke-width="1.2" fill="#ffffff">
-              <polygon points="0,0 37,0 37,95 0,95" fill="#f1f5f9"/>
-              <rect x="0" y="92" width="85" height="7" fill="#64748b"/>
-              <polygon points="0,225 38,238 45,351 0,351" fill="#f1f5f9"/>
-              <polygon points="0,358 175,358 175,418 60,418 60,721 0,721" fill="none" stroke="#64748b" stroke-width="1" stroke-dasharray="4,2"/>
-              <rect x="277" y="368" width="6" height="82" fill="#94a3b8"/>
-              <rect x="12" y="713" width="65" height="5" fill="#94a3b8"/>
-              <rect x="598" y="713" width="65" height="5" fill="#94a3b8"/>
-              <g stroke="#64748b" stroke-width="1.1">
-                <rect x="380" y="0" width="296" height="193" fill="#d8f3f6"/>
+              <polygon points="0,0 37,0 37,95 0,95" fill="#edeae4"/>
+              <rect x="0" y="92" width="85" height="7" fill="#6b6762"/>
+              <polygon points="0,225 38,238 45,351 0,351" fill="#edeae4"/>
+              <!-- Plan de travail en L bois chêne chaud (#A27656) + plaque noire (#1E1F21) + évier inox -->
+              <polygon points="0,358 175,358 175,418 60,418 60,721 0,721" fill="#a27656" fill-opacity="0.92" stroke="#6b4b34" stroke-width="1.4"/>
+              <rect x="8" y="455" width="44" height="54" rx="3" fill="#1e1f21" stroke="#3f3f46" stroke-width="1"/>
+              <circle cx="21" cy="470" r="6" fill="none" stroke="#64748b" stroke-width="1"/>
+              <circle cx="39" cy="470" r="6" fill="none" stroke="#64748b" stroke-width="1"/>
+              <circle cx="21" cy="494" r="7" fill="none" stroke="#64748b" stroke-width="1"/>
+              <circle cx="39" cy="494" r="5" fill="none" stroke="#64748b" stroke-width="1"/>
+              <rect x="78" y="366" width="52" height="40" rx="4" fill="#e5e7eb" stroke="#64748b" stroke-width="1.2"/>
+              <circle cx="104" cy="386" r="3.5" fill="#64748b"/>
+              <!-- Radiateurs blancs -->
+              <rect x="277" y="368" width="6" height="82" fill="#f1efea" stroke="#94a3b8"/>
+              <rect x="12" y="713" width="65" height="5" fill="#f1efea" stroke="#94a3b8"/>
+              <rect x="598" y="713" width="65" height="5" fill="#f1efea" stroke="#94a3b8"/>
+              <g stroke="#8a6c4b" stroke-width="1.1">
+                <rect x="380" y="0" width="296" height="193" fill="#d8be9a"/>
                 <line x1="380" y1="0" x2="380" y2="93"/><line x1="403" y1="0" x2="403" y2="93"/>
                 <line x1="426" y1="0" x2="426" y2="93"/><line x1="449" y1="0" x2="449" y2="93"/>
                 <line x1="472" y1="0" x2="472" y2="93"/><line x1="495" y1="0" x2="495" y2="93"/>
@@ -934,30 +953,31 @@
                 <line x1="587" y1="93" x2="676" y2="145"/><line x1="587" y1="93" x2="625" y2="193"/>
                 <line x1="587" y1="100" x2="587" y2="193"/><line x1="564" y1="100" x2="564" y2="193"/>
                 <line x1="541" y1="100" x2="541" y2="193"/>
-                <rect x="380" y="93" width="207" height="7" fill="#64748b"/>
+                <rect x="380" y="93" width="207" height="7" fill="#7c5d3f"/>
                 <line x1="385" y1="46" x2="505" y2="46" stroke="#475569" stroke-width="1.5" marker-end="url(#st-arr-3)"/>
-                <rect x="380" y="100" width="161" height="93" fill="#e2e8f0" fill-opacity="0.7"/>
+                <!-- Placards blanc mat (#ECEBE8) -->
+                <rect x="380" y="100" width="161" height="93" fill="#ecebe8" stroke="#cbd5e1"/>
                 <rect x="380" y="100" width="161" height="93" fill="url(#p-hatch-3)"/>
                 <text x="460" y="150" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155" stroke="none">Placard sous escalier</text>
-                <rect x="380" y="193" width="32" height="75" fill="#e2e8f0" fill-opacity="0.85"/>
+                <rect x="380" y="193" width="32" height="75" fill="#ecebe8" stroke="#cbd5e1"/>
                 <rect x="380" y="193" width="32" height="75" fill="url(#p-hatch-3)"/>
-                <rect x="412" y="193" width="264" height="75" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-dasharray="4,2"/>
+                <rect x="412" y="193" width="264" height="75" fill="#ecebe8" stroke="#94a3b8" stroke-dasharray="4,2"/>
                 <rect x="412" y="193" width="264" height="75" fill="url(#p-hatch-3)"/>
                 <text x="544" y="242" text-anchor="middle" font-size="11" font-weight="bold" fill="#334155" stroke="none">Grand Placard Séjour (264×75 cm)</text>
               </g>
             </g>
 
-            <!-- Murs -->
-            <g stroke="#6b7280" stroke-linecap="square">
+            <!-- Murs & Menuiseries bois miel sur la façade balcon -->
+            <g stroke="#5c5955" stroke-linecap="square">
               <line x1="-10" y1="-10" x2="255" y2="-10" stroke-width="20"/>
               <line x1="342" y1="-10" x2="686" y2="-10" stroke-width="20"/>
               <line x1="-10" y1="-10" x2="-10" y2="731" stroke-width="20"/>
               <line x1="686" y1="-10" x2="686" y2="731" stroke-width="20"/>
               <line x1="-10" y1="728" x2="90" y2="728" stroke-width="16"/>
               <line x1="586" y1="728" x2="686" y2="728" stroke-width="16"/>
-              <line x1="90" y1="721" x2="273" y2="650" stroke-width="8"/>
-              <line x1="273" y1="650" x2="403" y2="650" stroke-width="8"/>
-              <line x1="403" y1="650" x2="586" y2="721" stroke-width="8"/>
+              <line x1="90" y1="721" x2="273" y2="650" stroke="#8f5d34" stroke-width="8"/>
+              <line x1="273" y1="650" x2="403" y2="650" stroke="#8f5d34" stroke-width="8"/>
+              <line x1="403" y1="650" x2="586" y2="721" stroke="#8f5d34" stroke-width="8"/>
               <line x1="231.5" y1="0" x2="231.5" y2="114" stroke-width="7"/>
               <line x1="231.5" y1="188" x2="231.5" y2="221.5" stroke-width="7"/>
               <line x1="0" y1="221.5" x2="231.5" y2="221.5" stroke-width="7"/>
@@ -997,10 +1017,10 @@
               <text x="150" y="295" text-anchor="middle" fill="#0f172a" font-weight="bold">Buanderie (2,5m²)</text>
               <text x="60" y="290" text-anchor="middle" transform="rotate(-90 60,290)">1.26</text>
               <text x="140" y="376" text-anchor="middle">2.87</text>
-              <text x="16" y="545" text-anchor="middle" transform="rotate(-90 16,545)">3.63</text>
-              <text x="130" y="540" text-anchor="middle" fill="#0f172a" font-size="16" font-weight="bold">Cuisine</text>
-              <text x="130" y="560" text-anchor="middle" fill="#475569" font-size="12">9,80 m²</text>
-              <text x="182" y="675" text-anchor="middle" transform="rotate(-21 182,675)">2.17</text>
+              <text x="16" y="545" text-anchor="middle" fill="#f8fafc" transform="rotate(-90 16,545)">3.63</text>
+              <text x="155" y="540" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="bold">Cuisine</text>
+              <text x="155" y="560" text-anchor="middle" fill="#e2e8f0" font-size="12">9,80 m²</text>
+              <text x="182" y="675" text-anchor="middle" fill="#f8fafc" transform="rotate(-21 182,675)">2.17</text>
               <text x="544" y="214" text-anchor="middle">2.64</text>
               <text x="660" y="485" text-anchor="middle" transform="rotate(-90 660,485)">5.28 (4.53 libre)</text>
               <text x="455" y="455" text-anchor="middle" fill="#0f172a" font-size="18" font-weight="bold">Séjour</text>
@@ -1033,17 +1053,27 @@
                 <path d="M 100 0 L 0 0 0 100" fill="none" stroke="#94a3b8" stroke-width="1.2"/>
               </pattern>
               <pattern id="p-hatch-4" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-                <line x1="0" y1="0" x2="0" y2="8" stroke="#94a3b8" stroke-width="1" opacity="0.5"/>
+                <line x1="0" y1="0" x2="0" y2="8" stroke="#cbd5e1" stroke-width="1" opacity="0.55"/>
               </pattern>
-              <!-- Parquet chêne clair (lames 18 × 90 cm) -->
+              <!-- Parquet chêne naturel chaud (inspiré photos Bien'ici) -->
               <pattern id="parquet-4" width="36" height="90" patternUnits="userSpaceOnUse">
-                <rect width="36" height="90" fill="#f5e7cf"/>
-                <rect x="0" y="0" width="18" height="90" fill="#f7ebd6"/>
-                <rect x="18" y="0" width="18" height="90" fill="#f1dfc1"/>
-                <line x1="18" y1="0" x2="18" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
-                <line x1="36" y1="0" x2="36" y2="90" stroke="#dcc39d" stroke-width="0.9"/>
-                <line x1="0" y1="30" x2="18" y2="30" stroke="#dcc39d" stroke-width="0.8"/>
-                <line x1="18" y1="72" x2="36" y2="72" stroke="#dcc39d" stroke-width="0.8"/>
+                <rect width="36" height="90" fill="#c8a984"/>
+                <rect x="0" y="0" width="18" height="90" fill="#d3b692"/>
+                <rect x="18" y="0" width="18" height="90" fill="#c2a078"/>
+                <line x1="18" y1="0" x2="18" y2="90" stroke="#9f7f5b" stroke-width="0.9"/>
+                <line x1="36" y1="0" x2="36" y2="90" stroke="#9f7f5b" stroke-width="0.9"/>
+                <line x1="0" y1="30" x2="18" y2="30" stroke="#a68662" stroke-width="0.8"/>
+                <line x1="18" y1="72" x2="36" y2="72" stroke="#a68662" stroke-width="0.8"/>
+              </pattern>
+              <!-- Carrelage SDB / WC grège-taupe (photo 3 Bien'ici : #968F87) -->
+              <pattern id="carrelage-eau-4" width="40" height="40" patternUnits="userSpaceOnUse">
+                <rect width="40" height="40" fill="#9a938b"/>
+                <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#7c756e" stroke-width="1.1"/>
+              </pattern>
+              <!-- Dalles Balcon 2 gris pierre extérieur -->
+              <pattern id="balcon-4" width="45" height="45" patternUnits="userSpaceOnUse">
+                <rect width="45" height="45" fill="#c4c6c5"/>
+                <path d="M 45 0 L 0 0 0 45" fill="none" stroke="#8c9092" stroke-width="1.2"/>
               </pattern>
               <marker id="st-arr-4" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
                 <path d="M 0 1 L 10 5 L 0 9 z" fill="#475569"/>
@@ -1067,12 +1097,12 @@
               </g>
             </g>
 
-            <!-- Sols (Parquet chêne clair partout au 4ème étage) -->
+            <!-- Sols (Parquet chêne chaud Chambres/Dégagement, Carrelage grège SDB/WC, Dalles Balcon 2) -->
             <g>
-              <path d="M 90 791 L 273 720 L 403 720 L 586 791 L 586 830 L 515 873 L 161 873 L 90 830 Z" fill="#e2e8f0" stroke="#94a3b8" stroke-width="1.5"/>
-              <rect x="37" y="0" width="171" height="153" fill="url(#parquet-4)"/>
+              <path d="M 90 791 L 273 720 L 403 720 L 586 791 L 586 830 L 515 873 L 161 873 L 90 830 Z" fill="url(#balcon-4)" stroke="#9c9282" stroke-width="2.2"/>
+              <rect x="37" y="0" width="171" height="153" fill="url(#carrelage-eau-4)"/>
               <rect x="215" y="0" width="89" height="153" fill="url(#parquet-4)"/>
-              <rect x="311" y="0" width="100" height="153" fill="url(#parquet-4)"/>
+              <rect x="311" y="0" width="100" height="153" fill="url(#carrelage-eau-4)"/>
               <rect x="0" y="160" width="103" height="91" fill="url(#parquet-4)"/>
               <rect x="110" y="160" width="451" height="91" fill="url(#parquet-4)"/>
               <polygon points="54,258 222,258 222,573 273,715 90,786 0,786 0,370 54,370" fill="url(#parquet-4)"/>
@@ -1080,26 +1110,26 @@
               <polygon points="473,258 676,258 676,786 586,786 403,715 473,573" fill="url(#parquet-4)"/>
             </g>
 
-            <!-- Gaines, Baignoire SDB (171x70), Placards, Radiateurs & Escalier -->
+            <!-- Gaines, Baignoire SDB (171x70, faïence sable #C5B8A8), Placards blancs mats, Radiateurs & Escalier bois -->
             <g stroke="#94a3b8" stroke-width="1.2" fill="#ffffff">
-              <rect x="0" y="0" width="30" height="153" fill="#e0f2fe"/>
+              <rect x="0" y="0" width="30" height="153" fill="#edeae4"/>
               <!-- Baignoire sur toute la longueur du mur haut SDB (171 × 70 cm) -->
-              <rect x="37" y="0" width="171" height="70" rx="3" fill="#e0f2fe" stroke="#64748b" stroke-width="1.4"/>
-              <rect x="46" y="7" width="153" height="56" rx="22" fill="#ffffff" stroke="#94a3b8" stroke-width="1.2"/>
+              <rect x="37" y="0" width="171" height="70" rx="3" fill="#c5b8a8" stroke="#7c756e" stroke-width="1.4"/>
+              <rect x="46" y="7" width="153" height="56" rx="22" fill="#f5f5f3" stroke="#94a3b8" stroke-width="1.2"/>
               <circle cx="65" cy="35" r="4" fill="#64748b" stroke="none"/>
-              <rect x="38" y="32" width="11" height="6" rx="2" fill="#94a3b8" stroke="none"/>
-              <polygon points="0,258 38,258 48,363 0,363" fill="#ffffff"/>
-              <polygon points="42,258 115,258 115,363 51,363" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-dasharray="3,2"/>
+              <rect x="38" y="32" width="11" height="6" rx="2" fill="#a5a8ab" stroke="none"/>
+              <polygon points="0,258 38,258 48,363 0,363" fill="#edeae4"/>
+              <polygon points="42,258 115,258 115,363 51,363" fill="#ecebe8" stroke="#94a3b8" stroke-dasharray="3,2"/>
               <polygon points="42,258 115,258 115,363 51,363" fill="url(#p-hatch-4)"/>
               <text x="80" y="315" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155" stroke="none">Placard</text>
-              <rect x="551" y="258" width="125" height="67" fill="#e2e8f0" fill-opacity="0.75" stroke="#64748b" stroke-dasharray="3,2"/>
+              <rect x="551" y="258" width="125" height="67" fill="#ecebe8" stroke="#94a3b8" stroke-dasharray="3,2"/>
               <rect x="551" y="258" width="125" height="67" fill="url(#p-hatch-4)"/>
               <text x="614" y="298" text-anchor="middle" font-size="10" font-weight="bold" fill="#334155" stroke="none">Placard (125×67)</text>
-              <rect x="214" y="340" width="5" height="65" fill="#cbd5e1"/>
-              <line x1="238" y1="585" x2="268" y2="670" stroke="#cbd5e1" stroke-width="6"/>
-              <rect x="476" y="340" width="5" height="65" fill="#cbd5e1"/>
-              <g stroke="#94a3b8" stroke-width="1.1">
-                <rect x="418" y="65" width="258" height="186" fill="#d8f3f6"/>
+              <rect x="214" y="340" width="5" height="65" fill="#f1efea" stroke="#94a3b8"/>
+              <line x1="238" y1="585" x2="268" y2="670" stroke="#f1efea" stroke-width="6"/>
+              <rect x="476" y="340" width="5" height="65" fill="#f1efea" stroke="#94a3b8"/>
+              <g stroke="#8a6c4b" stroke-width="1.1">
+                <rect x="418" y="65" width="258" height="186" fill="#d8be9a"/>
                 <line x1="440" y1="65" x2="440" y2="155"/><line x1="463" y1="65" x2="463" y2="155"/>
                 <line x1="486" y1="65" x2="486" y2="155"/><line x1="509" y1="65" x2="509" y2="155"/>
                 <line x1="532" y1="65" x2="532" y2="155"/><line x1="555" y1="65" x2="555" y2="155"/>
@@ -1121,9 +1151,9 @@
               <line x1="686" y1="55" x2="686" y2="796" stroke-width="20"/>
               <line x1="-10" y1="793" x2="90" y2="793" stroke-width="16"/>
               <line x1="586" y1="793" x2="686" y2="793" stroke-width="16"/>
-              <line x1="90" y1="786" x2="273" y2="715" stroke-width="8"/>
-              <line x1="273" y1="715" x2="403" y2="715" stroke-width="8"/>
-              <line x1="403" y1="715" x2="586" y2="786" stroke-width="8"/>
+              <line x1="90" y1="786" x2="273" y2="715" stroke="#8f5d34" stroke-width="8"/>
+              <line x1="273" y1="715" x2="403" y2="715" stroke="#8f5d34" stroke-width="8"/>
+              <line x1="403" y1="715" x2="586" y2="786" stroke="#8f5d34" stroke-width="8"/>
               <line x1="33.5" y1="0" x2="33.5" y2="156.5" stroke-width="7"/>
               <line x1="211.5" y1="0" x2="211.5" y2="156.5" stroke-width="7"/>
               <line x1="307.5" y1="0" x2="307.5" y2="156.5" stroke-width="7"/>
