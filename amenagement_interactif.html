@@ -245,6 +245,9 @@
       stroke: #dc2626 !important;
       stroke-width: 3.5 !important;
     }
+    body.hide-furn-labels .furn-label {
+      display: none !important;
+    }
 
     /* FLOATING ACTION BAR POUR MEUBLE SÉLECTIONNÉ */
     .floating-selection-bar {
@@ -702,6 +705,7 @@
       </div>
       <button class="btn active desktop-only" id="toggle-grid" onclick="toggleLayer('grid')">Grille</button>
       <button class="btn active" id="toggle-cotes" onclick="toggleLayer('cotes')">Cotes</button>
+      <button class="btn active" id="toggle-labels" onclick="toggleFurnitureLabels()" title="Afficher ou masquer les noms sur les meubles">🏷️ Noms</button>
       <button class="btn active desktop-only" id="toggle-portes" onclick="toggleLayer('portes')">Portes</button>
       <button class="btn desktop-only" id="btn-ruler" onclick="toggleRuler()">📏 Règle</button>
       <button class="btn" onclick="openOriginalModal()">🗺️ Plan</button>
@@ -2451,6 +2455,13 @@
       wrap.classList.toggle('duplex-mode', mode === 'duplex');
       document.getElementById('card-3e').style.display = (mode === 'duplex' || mode === '3e') ? 'flex' : 'none';
       document.getElementById('card-4e').style.display = (mode === 'duplex' || mode === '4e') ? 'flex' : 'none';
+    }
+
+    function toggleFurnitureLabels() {
+      const hidden = document.body.classList.toggle('hide-furn-labels');
+      const btn = document.getElementById('toggle-labels');
+      if (btn) btn.classList.toggle('active', !hidden);
+      showToast(hidden ? '🙈 Noms des meubles masqués' : '🏷️ Noms des meubles affichés');
     }
 
     function toggleLayer(name) {
