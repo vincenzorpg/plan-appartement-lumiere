@@ -1781,26 +1781,30 @@
         // Dessin architectural en vue de dessus !
         drawFurnitureTopDown(g, item);
 
-        // Étiquette lisible (badge blanc semi-transparent discret au centre)
+        // Étiquette toujours droite et horizontale (contre-rotation automatique quel que soit l'angle du meuble)
+        const labelGroup = svgEl('g', {
+          class: 'furn-label',
+          transform: `rotate(${-(item.rot || 0)}, ${item.w / 2}, ${item.h / 2})`
+        });
+
         const displayName = (item.icon && !item.name.startsWith(item.icon)) ? `${item.icon} ${item.name}` : item.name;
-        const fontSize = Math.min(12.5, Math.max(8.5, Math.min(item.w, item.h) / 4.6));
-        const dimSize = Math.min(10.5, Math.max(7.5, Math.min(item.w, item.h) / 5.6));
-        const pillW = Math.min(item.w - 6, Math.max(54, displayName.length * (fontSize * 0.56) + 12));
+        const fontSize = Math.min(12.5, Math.max(8.5, Math.min(item.w, item.h) / 4.4));
+        const dimSize = Math.min(10.5, Math.max(7.5, Math.min(item.w, item.h) / 5.4));
+        const maxLabelW = Math.max(item.w, item.h);
+        const pillW = Math.min(maxLabelW + 12, Math.max(54, displayName.length * (fontSize * 0.58) + 14));
         const pillH = fontSize + dimSize + 9;
 
-        if (item.w >= 48 && item.h >= 34) {
-          g.appendChild(svgEl('rect', {
-            x: (item.w - pillW) / 2,
-            y: (item.h - pillH) / 2,
-            width: pillW,
-            height: pillH,
-            rx: 5,
-            fill: '#ffffff',
-            'fill-opacity': 0.78,
-            stroke: '#cbd5e1',
-            'stroke-width': 0.7
-          }));
-        }
+        labelGroup.appendChild(svgEl('rect', {
+          x: (item.w - pillW) / 2,
+          y: (item.h - pillH) / 2,
+          width: pillW,
+          height: pillH,
+          rx: 5,
+          fill: '#ffffff',
+          'fill-opacity': 0.84,
+          stroke: '#cbd5e1',
+          'stroke-width': 0.8
+        }));
 
         const label = svgEl('text', {
           x: item.w / 2,
@@ -1811,7 +1815,7 @@
           fill: '#0f172a'
         });
         label.textContent = displayName;
-        g.appendChild(label);
+        labelGroup.appendChild(label);
 
         const dims = svgEl('text', {
           x: item.w / 2,
@@ -1821,7 +1825,9 @@
           fill: '#334155'
         });
         dims.textContent = `${item.w}×${item.h} cm`;
-        g.appendChild(dims);
+        labelGroup.appendChild(dims);
+
+        g.appendChild(labelGroup);
 
         g.addEventListener('pointerdown', (e) => {
           if (rulerMode) return;
@@ -2038,7 +2044,8 @@
       { hex: '#fecaca', label: 'Corail / Rouge doux' },
       { hex: '#ddd6fe', label: 'Violet' },
       { hex: '#f8fafc', label: 'Blanc / Crème' },
-      { hex: '#cbd5e1', label: 'Gris / Électro' }
+      { hex: '#cbd5e1', label: 'Gris / Électro' },
+      { hex: '#111827', label: 'Noir' }
     ];
 
     const ICON_CHOICES = [
