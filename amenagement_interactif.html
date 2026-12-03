@@ -496,6 +496,53 @@
       color: #b91c1c;
       border-color: #fecaca;
     }
+    .version-bar {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f1f5f9;
+      padding: 3px 5px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    .version-bar select {
+      border: none;
+      background: #fff;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      max-width: 155px;
+      cursor: pointer;
+    }
+    .inv-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .inv-del {
+      position: absolute;
+      top: 3px;
+      right: 4px;
+      width: 18px;
+      height: 18px;
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .inv-del:hover {
+      background: #fee2e2;
+      color: #dc2626;
+    }
   </style>
 </head>
 <body>
@@ -527,6 +574,14 @@
       <span>Duplex T4 (3e & 4e étage) • 86,40 m² + 12,20 m² balcons</span>
     </div>
     <div class="toolbar">
+      <div class="version-bar" id="version-bar">
+        <select id="version-select" onchange="window.switchPlanVersion && window.switchPlanVersion(this.value)" title="Choisir une version du plan">
+          <option value="v_principal">Plan principal</option>
+        </select>
+        <button class="btn" style="padding:4px 8px; font-size:12px;" title="Créer une nouvelle version" onclick="window.createPlanVersion && window.createPlanVersion(true)">+ Ver.</button>
+        <button class="btn desktop-only" style="padding:4px 7px; font-size:12px;" title="Renommer cette version" onclick="window.renamePlanVersion && window.renamePlanVersion()">✏️</button>
+        <button class="btn desktop-only" style="padding:4px 7px; font-size:12px;" title="Supprimer cette version" onclick="window.deletePlanVersion && window.deletePlanVersion()">🗑️</button>
+      </div>
       <span id="sync-badge" class="sync-pill" style="display:none;">☁️ Synchronisé</span>
       <div class="floor-tabs">
         <button class="floor-tab" id="view-3e" onclick="setView('3e')">3e (Jour)</button>
@@ -552,43 +607,28 @@
         <button class="btn" onclick="toggleDrawer(false)">✕ Fermer</button>
       </div>
 
-      <!-- INVENTAIRE COMPLET DE VOS 10 MEUBLES -->
-      <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:8px; padding:10px;">
-        <div class="section-title" style="color:#be185d; margin-bottom:6px;">⭐ Nos 10 Meubles (Inventaire)</div>
-        <div class="preset-grid">
-          <button class="preset-btn" style="border-color:#f472b6; background:#fff;" onclick="addPreset('Lit 160×200', 160, 200, '4eme', '#93c5fd')">
-            <strong>🛏️ Lit 160×200</strong><small>Chambre (160×200)</small>
-          </button>
-          <button class="preset-btn" style="border-color:#c084fc; background:#fff;" onclick="addPreset('Mezzanine 140×200', 140, 200, '4eme', '#e9d5ff')">
-            <strong>🪜 Mezzanine</strong><small>140 × 200 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#34d399; background:#fff;" onclick="addPreset('Bureau Gaming', 160, 80, '4eme', '#6ee7b7')">
-            <strong>🖥️ Bureau Gaming</strong><small>160 × 80 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#60a5fa; background:#fff;" onclick="addPreset('Clic-clac 140×200', 140, 200, '3eme', '#bfdbfe')">
-            <strong>🛋️ Clic-clac</strong><small>140 × 200 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#fbbf24; background:#fff;" onclick="addPreset('Table 160×90 + 4 ch.', 160, 90, '3eme', '#fde68a')">
-            <strong>🍽️ Table + 4 chaises</strong><small>160 × 90 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#a78bfa; background:#fff;" onclick="addPreset('Armoire 120×40', 120, 40, '4eme', '#ddd6fe')">
-            <strong>🚪 Armoire 120×40</strong><small>120 × 40 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#f59e0b; background:#fff;" onclick="addPreset('Kallax 3×3 (112×40)', 112, 40, '3eme', '#fed7aa')">
-            <strong>📚 Kallax 3×3</strong><small>112 × 40 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#f59e0b; background:#fff;" onclick="addPreset('Kallax 2×2 (80×40)', 80, 40, '3eme', '#fed7aa')">
-            <strong>📙 Kallax 2×2</strong><small>80 × 40 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#fb923c; background:#fff;" onclick="addPreset('Étagère 1 (90×40)', 90, 40, '3eme', '#ffedd5')">
-            <strong>📚 Étagère 1</strong><small>90 × 40 cm</small>
-          </button>
-          <button class="preset-btn" style="border-color:#fb923c; background:#fff;" onclick="addPreset('Étagère 2 (90×40)', 90, 40, '3eme', '#ffedd5')">
-            <strong>📚 Étagère 2</strong><small>90 × 40 cm</small>
-          </button>
+      <!-- GESTION DES VERSIONS DE PLANS -->
+      <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px;">
+        <div class="section-title" style="color:#0369a1; margin-bottom:6px;">📂 Versions de nos plans</div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn" style="flex:1; font-size:12px; background:#fff;" onclick="window.createPlanVersion && window.createPlanVersion(true)">📄 Dupliquer</button>
+          <button class="btn" style="flex:1; font-size:12px; background:#fff;" onclick="window.createPlanVersion && window.createPlanVersion(false)">✨ Plan vide</button>
         </div>
+        <div style="display:flex; gap:6px; margin-top:6px;">
+          <button class="btn" style="flex:1; font-size:12px; background:#fff;" onclick="window.renamePlanVersion && window.renamePlanVersion()">✏️ Renommer</button>
+          <button class="btn btn-danger" style="flex:1; font-size:12px;" onclick="window.deletePlanVersion && window.deletePlanVersion()">🗑️ Supprimer</button>
+        </div>
+      </div>
 
-        <div class="section-title" style="color:#be185d; margin-top:10px; margin-bottom:5px;">✨ Propositions complètes (10 meubles)</div>
+      <!-- INVENTAIRE DYNAMIQUE SYNCHRONISÉ -->
+      <div style="background:#fdf2f8; border:1px solid #fbcfe8; border-radius:8px; padding:10px;">
+        <div class="section-title" style="color:#be185d; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+          <span>⭐ Notre Inventaire (<span id="inv-count">10</span>)</span>
+          <span style="font-weight:500; text-transform:none; font-size:10px; color:#9d174d;">Synchro Cloud</span>
+        </div>
+        <div class="preset-grid" id="inventory-grid"></div>
+
+        <div class="section-title" style="color:#be185d; margin-top:10px; margin-bottom:5px;">✨ Propositions rapides</div>
         <div style="display:flex; flex-direction:column; gap:5px;">
           <button class="btn" style="width:100%; font-size:12px; background:#fff; border-color:#f9a8d4; color:#9d174d;" onclick="loadSuggestion(1)">
             ✨ Idée 1 : Clic-clac au Séjour • Lit Ch.1 • Mezz+Bureau Ch.3
@@ -642,6 +682,9 @@
             </select>
           </div>
         </div>
+        <button class="btn" style="width:100%; margin-top:4px; font-size:12px; background:#fff; border-color:#f9a8d4; color:#be185d;" onclick="saveSelectedToInventory()">
+          ⭐ Enregistrer ce meuble dans l'inventaire
+        </button>
       </div>
 
       <!-- Ajout sur-mesure -->
@@ -681,7 +724,10 @@
             </select>
           </div>
         </div>
-        <button class="btn btn-primary" style="width:100%;" onclick="addCustomFurniture()">+ Ajouter sur le plan</button>
+        <div style="display:flex; gap:6px;">
+          <button class="btn btn-primary" style="flex:1; font-size:12px;" onclick="addCustomFurniture(false)">+ Sur le plan</button>
+          <button class="btn btn-share" style="flex:1.2; font-size:12px;" onclick="addCustomFurniture(true)">⭐ + Inventaire</button>
+        </div>
       </div>
 
       <!-- Électroménager & Autres -->
@@ -1559,13 +1605,97 @@
       showToast(`✅ ${name} ajouté (${floor === '3eme' ? '3e étage' : '4e étage'})`);
     }
 
-    function addCustomFurniture() {
-      const name = document.getElementById('custom-name').value || 'Meuble';
+    const defaultInventory = [
+      { id: 'inv_lit', name: 'Lit 160×200', icon: '🛏️', w: 160, h: 200, floor: '4eme', color: '#93c5fd' },
+      { id: 'inv_mezz', name: 'Mezzanine 140×200', icon: '🪜', w: 140, h: 200, floor: '4eme', color: '#e9d5ff' },
+      { id: 'inv_bur', name: 'Bureau Gaming', icon: '🖥️', w: 160, h: 80, floor: '4eme', color: '#6ee7b7' },
+      { id: 'inv_clic', name: 'Clic-clac 140×200', icon: '🛋️', w: 140, h: 200, floor: '3eme', color: '#bfdbfe' },
+      { id: 'inv_tab', name: 'Table 160×90 + 4 ch.', icon: '🍽️', w: 160, h: 90, floor: '3eme', color: '#fde68a' },
+      { id: 'inv_arm', name: 'Armoire 120×40', icon: '🚪', w: 120, h: 40, floor: '4eme', color: '#ddd6fe' },
+      { id: 'inv_kal3', name: 'Kallax 3×3 (112×40)', icon: '📚', w: 112, h: 40, floor: '3eme', color: '#fed7aa' },
+      { id: 'inv_kal2', name: 'Kallax 2×2 (80×40)', icon: '📙', w: 80, h: 40, floor: '3eme', color: '#fed7aa' },
+      { id: 'inv_et1', name: 'Étagère 1 (90×40)', icon: '📚', w: 90, h: 40, floor: '3eme', color: '#ffedd5' },
+      { id: 'inv_et2', name: 'Étagère 2 (90×40)', icon: '📚', w: 90, h: 40, floor: '3eme', color: '#ffedd5' }
+    ];
+    let inventory = [...defaultInventory];
+
+    function renderInventory(shouldSave = false) {
+      const grid = document.getElementById('inventory-grid');
+      const countEl = document.getElementById('inv-count');
+      if (!grid) return;
+      grid.innerHTML = '';
+      if (countEl) countEl.textContent = inventory.length;
+
+      inventory.forEach(item => {
+        const wrap = document.createElement('div');
+        wrap.className = 'inv-card';
+
+        const btn = document.createElement('button');
+        btn.className = 'preset-btn';
+        btn.style.background = '#fff';
+        btn.style.borderColor = item.color || '#f472b6';
+        btn.style.paddingRight = '22px';
+        btn.innerHTML = `<strong>${item.icon || '📦'} ${item.name}</strong><small>${item.w} × ${item.h} cm (${item.floor === '3eme' ? '3e' : '4e'})</small>`;
+        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color);
+
+        const delBtn = document.createElement('button');
+        delBtn.className = 'inv-del';
+        delBtn.title = 'Retirer de l\'inventaire';
+        delBtn.textContent = '×';
+        delBtn.onclick = (e) => {
+          e.stopPropagation();
+          if (confirm(`Retirer « ${item.name} » de votre inventaire ?`)) {
+            inventory = inventory.filter(i => i.id !== item.id);
+            renderInventory(true);
+            showToast(`🗑️ ${item.name} retiré de l'inventaire`);
+          }
+        };
+
+        wrap.appendChild(btn);
+        wrap.appendChild(delBtn);
+        grid.appendChild(wrap);
+      });
+
+      localStorage.setItem('lumiere_duplex_inventory', JSON.stringify(inventory));
+      if (shouldSave && typeof window.saveInventoryToCloud === 'function') {
+        window.saveInventoryToCloud();
+      }
+    }
+
+    function addToInventory(name, w, h, floor, color, icon = '📦') {
+      const newItem = {
+        id: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        name,
+        icon,
+        w,
+        h,
+        floor,
+        color
+      };
+      inventory.push(newItem);
+      renderInventory(true);
+    }
+
+    function saveSelectedToInventory() {
+      const item = furniture.find(f => f.id === selectedId);
+      if (!item) return;
+      addToInventory(item.name, item.w, item.h, item.floor, item.color || '#fde68a', '⭐');
+      showToast(`⭐ ${item.name} enregistré dans votre inventaire !`);
+    }
+
+    function addCustomFurniture(saveToInv = false) {
+      const name = document.getElementById('custom-name').value.trim() || 'Meuble';
       const w = parseInt(document.getElementById('custom-w').value, 10) || 100;
       const h = parseInt(document.getElementById('custom-h').value, 10) || 60;
       const floor = document.getElementById('custom-floor').value;
       const color = document.getElementById('custom-color').value;
+      if (saveToInv) {
+        addToInventory(name, w, h, floor, color, '⭐');
+      }
       addPreset(name, w, h, floor, color);
+      if (saveToInv) {
+        showToast(`⭐ ${name} ajouté à l'inventaire et sur le plan !`);
+      }
     }
 
     function updateSelectionHighlight() {
@@ -1857,7 +1987,15 @@
         furniture = getPresetLayout(1);
       }
     }
+    const savedInv = localStorage.getItem('lumiere_duplex_inventory');
+    if (savedInv) {
+      try {
+        const parsedInv = JSON.parse(savedInv);
+        if (Array.isArray(parsedInv) && parsedInv.length > 0) inventory = parsedInv;
+      } catch (e) {}
+    }
     window.getFurnitureState = () => furniture;
+    window.getInventoryState = () => inventory;
     window.isDraggingFurniture = () => Boolean(dragState);
     window.applyRemoteFurniture = (list) => {
       furniture = Array.isArray(list) ? list : [];
@@ -1866,11 +2004,16 @@
       }
       renderFurniture(false);
     };
+    window.applyRemoteInventory = (list) => {
+      inventory = Array.isArray(list) ? list : [];
+      renderInventory(false);
+    };
     window.hasInitialUrlPlan = hasUrlPlan;
+    renderInventory(false);
     renderFurniture(false);
   </script>
 
-  <!-- FIREBASE AUTH (GMAIL) + SAUVEGARDE TEMPS RÉEL -->
+  <!-- FIREBASE AUTH (GMAIL) + VERSIONS DE PLANS & INVENTAIRE TEMPS RÉEL -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
     import {
@@ -1886,6 +2029,8 @@
       getDatabase,
       ref,
       set,
+      get,
+      remove,
       onValue
     } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-database.js";
 
@@ -1908,7 +2053,9 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getDatabase(app);
-    const planRef = ref(db, "plan_principal");
+    const legacyPlanRef = ref(db, "plan_principal");
+    const versionsRef = ref(db, "versions");
+    const inventoryRef = ref(db, "inventaire");
 
     const authGate = document.getElementById("auth-gate");
     const authLoading = document.getElementById("auth-loading");
@@ -1916,10 +2063,15 @@
     const authError = document.getElementById("auth-error");
     const syncBadge = document.getElementById("sync-badge");
     const btnLogout = document.getElementById("btn-logout");
+    const versionSelect = document.getElementById("version-select");
 
     let currentUser = null;
-    let unsubscribeDb = null;
+    let unsubscribeVersions = null;
+    let unsubscribeInventory = null;
+    let allVersions = {};
+    let activeVersionId = localStorage.getItem("lumiere_active_version") || "v_principal";
     let lastLocalSaveAt = 0;
+    let lastInvSaveAt = 0;
 
     function showAuthError(msg) {
       authError.textContent = msg;
@@ -1938,6 +2090,115 @@
       if (email.toLowerCase().startsWith("vincent")) return "Vincent";
       return email.split("@")[0];
     }
+
+    function refreshVersionDropdown() {
+      const ids = Object.keys(allVersions);
+      if (ids.length === 0) return;
+      if (!allVersions[activeVersionId]) {
+        activeVersionId = ids[0];
+        localStorage.setItem("lumiere_active_version", activeVersionId);
+      }
+      versionSelect.innerHTML = "";
+      ids.forEach((id) => {
+        const opt = document.createElement("option");
+        opt.value = id;
+        opt.textContent = allVersions[id].nom || id;
+        if (id === activeVersionId) opt.selected = true;
+        versionSelect.appendChild(opt);
+      });
+    }
+
+    window.switchPlanVersion = (versionId) => {
+      if (!allVersions[versionId]) return;
+      activeVersionId = versionId;
+      localStorage.setItem("lumiere_active_version", activeVersionId);
+      const v = allVersions[versionId];
+      window.applyRemoteFurniture(Array.isArray(v.meubles) ? v.meubles : []);
+      if (typeof showToast === "function") {
+        showToast(`📂 Version chargée : ${v.nom}`);
+      }
+    };
+
+    window.createPlanVersion = async (duplicateCurrent = true) => {
+      if (!currentUser) return;
+      const defaultName = duplicateCurrent
+        ? `Version ${Object.keys(allVersions).length + 1} (${friendlyName(currentUser.email)})`
+        : `Plan vide ${Object.keys(allVersions).length + 1}`;
+      const nom = prompt(
+        duplicateCurrent
+          ? "Nom de la nouvelle version (copie du plan actuel) :"
+          : "Nom de la nouvelle version (plan vide) :",
+        defaultName
+      );
+      if (!nom || !nom.trim()) return;
+      const newId = "v_" + Date.now();
+      const meubles = duplicateCurrent ? JSON.parse(JSON.stringify(window.getFurnitureState())) : [];
+      const now = Date.now();
+      lastLocalSaveAt = now;
+      activeVersionId = newId;
+      localStorage.setItem("lumiere_active_version", activeVersionId);
+      setSyncBadge("saving", "⏳ Création...");
+      try {
+        await set(ref(db, `versions/${newId}`), {
+          nom: nom.trim(),
+          meubles,
+          updatedAt: now,
+          updatedBy: currentUser.email.toLowerCase()
+        });
+        window.applyRemoteFurniture(meubles);
+        setSyncBadge("", "☁️ Sauvegardé");
+        if (typeof toggleDrawer === "function") toggleDrawer(false);
+        if (typeof showToast === "function") showToast(`✨ Version « ${nom.trim()} » créée !`);
+      } catch (err) {
+        setSyncBadge("error", "⚠️ Erreur création");
+      }
+    };
+
+    window.renamePlanVersion = async () => {
+      if (!currentUser || !allVersions[activeVersionId]) return;
+      const current = allVersions[activeVersionId];
+      const newName = prompt("Nouveau nom pour cette version :", current.nom || "");
+      if (!newName || !newName.trim()) return;
+      const now = Date.now();
+      lastLocalSaveAt = now;
+      setSyncBadge("saving", "⏳ Sauvegarde...");
+      try {
+        await set(ref(db, `versions/${activeVersionId}`), {
+          nom: newName.trim(),
+          meubles: window.getFurnitureState(),
+          updatedAt: now,
+          updatedBy: currentUser.email.toLowerCase()
+        });
+        setSyncBadge("", "☁️ Sauvegardé");
+        if (typeof showToast === "function") showToast(`✏️ Renommé en « ${newName.trim()} »`);
+      } catch (err) {
+        setSyncBadge("error", "⚠️ Erreur");
+      }
+    };
+
+    window.deletePlanVersion = async () => {
+      if (!currentUser || !allVersions[activeVersionId]) return;
+      const ids = Object.keys(allVersions);
+      if (ids.length <= 1) {
+        alert("Impossible de supprimer la dernière version restante !");
+        return;
+      }
+      const currentName = allVersions[activeVersionId].nom || activeVersionId;
+      if (!confirm(`Supprimer définitivement la version « ${currentName} » ?`)) return;
+      const toDelete = activeVersionId;
+      const nextId = ids.find(id => id !== toDelete);
+      activeVersionId = nextId;
+      localStorage.setItem("lumiere_active_version", activeVersionId);
+      setSyncBadge("saving", "⏳ Suppression...");
+      try {
+        await remove(ref(db, `versions/${toDelete}`));
+        setSyncBadge("", "☁️ Sauvegardé");
+        if (typeof toggleDrawer === "function") toggleDrawer(false);
+        if (typeof showToast === "function") showToast(`🗑️ Version « ${currentName} » supprimée`);
+      } catch (err) {
+        setSyncBadge("error", "⚠️ Erreur");
+      }
+    };
 
     window.loginWithGoogle = async () => {
       authError.style.display = "none";
@@ -1961,10 +2222,8 @@
     };
 
     window.logoutFirebase = async () => {
-      if (unsubscribeDb) {
-        unsubscribeDb();
-        unsubscribeDb = null;
-      }
+      if (unsubscribeVersions) { unsubscribeVersions(); unsubscribeVersions = null; }
+      if (unsubscribeInventory) { unsubscribeInventory(); unsubscribeInventory = null; }
       await signOut(auth);
     };
 
@@ -1972,9 +2231,11 @@
       if (!currentUser) return;
       const now = Date.now();
       lastLocalSaveAt = now;
+      const nom = (allVersions[activeVersionId] && allVersions[activeVersionId].nom) || "Plan principal";
       setSyncBadge("saving", "⏳ Sauvegarde...");
       try {
-        await set(planRef, {
+        await set(ref(db, `versions/${activeVersionId}`), {
+          nom,
           meubles: window.getFurnitureState(),
           updatedAt: now,
           updatedBy: currentUser.email.toLowerCase()
@@ -1982,6 +2243,24 @@
         setSyncBadge("", "☁️ Sauvegardé");
       } catch (err) {
         console.error("Erreur sauvegarde Firebase :", err);
+        setSyncBadge("error", "⚠️ Erreur synchro");
+      }
+    };
+
+    window.saveInventoryToCloud = async () => {
+      if (!currentUser) return;
+      const now = Date.now();
+      lastInvSaveAt = now;
+      setSyncBadge("saving", "⏳ Inventaire...");
+      try {
+        await set(inventoryRef, {
+          items: window.getInventoryState(),
+          updatedAt: now,
+          updatedBy: currentUser.email.toLowerCase()
+        });
+        setSyncBadge("", "☁️ Sauvegardé");
+      } catch (err) {
+        console.error("Erreur inventaire Firebase :", err);
         setSyncBadge("error", "⚠️ Erreur synchro");
       }
     };
@@ -1999,10 +2278,8 @@
 
       if (!user) {
         currentUser = null;
-        if (unsubscribeDb) {
-          unsubscribeDb();
-          unsubscribeDb = null;
-        }
+        if (unsubscribeVersions) { unsubscribeVersions(); unsubscribeVersions = null; }
+        if (unsubscribeInventory) { unsubscribeInventory(); unsubscribeInventory = null; }
         authGate.style.display = "flex";
         btnGoogleLogin.style.display = "inline-flex";
         syncBadge.style.display = "none";
@@ -2019,7 +2296,6 @@
         return;
       }
 
-      // Accès autorisé !
       currentUser = user;
       authError.style.display = "none";
       authGate.style.display = "none";
@@ -2027,47 +2303,68 @@
       btnLogout.title = `Connecté : ${friendlyName(email)} (${email}) — Cliquer pour déconnecter`;
       setSyncBadge("saving", "⏳ Connexion base...");
 
-      if (unsubscribeDb) unsubscribeDb();
-      let firstLoad = true;
-      unsubscribeDb = onValue(planRef, (snapshot) => {
+      // 1. Synchro temps réel des VERSIONS de plans
+      if (unsubscribeVersions) unsubscribeVersions();
+      unsubscribeVersions = onValue(versionsRef, async (snapshot) => {
         if (!snapshot.exists()) {
-          // Base vide au tout premier lancement : on pousse le plan initial
-          window.savePlanToCloud();
-          firstLoad = false;
+          // Migration douce depuis plan_principal si déjà existant
+          let initialMeubles = window.getFurnitureState();
+          try {
+            const legacySnap = await get(legacyPlanRef);
+            if (legacySnap.exists() && Array.isArray(legacySnap.val().meubles)) {
+              initialMeubles = legacySnap.val().meubles;
+            }
+          } catch (e) {}
+          activeVersionId = "v_principal";
+          localStorage.setItem("lumiere_active_version", activeVersionId);
+          allVersions = {
+            v_principal: {
+              nom: "Plan principal",
+              meubles: initialMeubles,
+              updatedAt: Date.now(),
+              updatedBy: email
+            }
+          };
+          await set(ref(db, "versions/v_principal"), allVersions.v_principal);
           return;
         }
 
-        const data = snapshot.val();
-        if (firstLoad && window.hasInitialUrlPlan) {
-          // Si ouvert via un lien partagé ?p=..., on propose/sauvegarde ou on garde la base
-          firstLoad = false;
-        } else {
-          firstLoad = false;
-        }
+        allVersions = snapshot.val() || {};
+        refreshVersionDropdown();
 
-        // Ne pas interrompre un glisser-déposer en cours sur cet appareil
+        const currentVer = allVersions[activeVersionId];
+        if (!currentVer) return;
         if (window.isDraggingFurniture && window.isDraggingFurniture()) return;
 
-        // Ignorer notre propre écho immédiat
-        if (data.updatedAt && data.updatedAt === lastLocalSaveAt) {
+        if (currentVer.updatedAt && currentVer.updatedAt === lastLocalSaveAt) {
           setSyncBadge("", "☁️ Sauvegardé");
           return;
         }
 
-        if (data && (Array.isArray(data.meubles) || data.updatedAt)) {
-          window.applyRemoteFurniture(Array.isArray(data.meubles) ? data.meubles : []);
-          setSyncBadge("", "☁️ Synchronisé");
-          if (data.updatedBy && data.updatedBy !== email) {
-            if (typeof showToast === "function") {
-              showToast(`🔄 Plan mis à jour en direct par ${friendlyName(data.updatedBy)}`);
-            }
+        window.applyRemoteFurniture(Array.isArray(currentVer.meubles) ? currentVer.meubles : []);
+        setSyncBadge("", "☁️ Synchronisé");
+        if (currentVer.updatedBy && currentVer.updatedBy !== email) {
+          if (typeof showToast === "function") {
+            showToast(`🔄 « ${currentVer.nom} » mis à jour par ${friendlyName(currentVer.updatedBy)}`);
           }
-        } else {
-          setSyncBadge("", "☁️ Synchronisé");
         }
       }, (err) => {
-        console.error("Erreur lecture Firebase :", err);
+        console.error("Erreur lecture versions :", err);
         setSyncBadge("error", "⚠️ Accès base refusé");
+      });
+
+      // 2. Synchro temps réel de l'INVENTAIRE de meubles
+      if (unsubscribeInventory) unsubscribeInventory();
+      unsubscribeInventory = onValue(inventoryRef, async (snapshot) => {
+        if (!snapshot.exists()) {
+          await window.saveInventoryToCloud();
+          return;
+        }
+        const data = snapshot.val();
+        if (data && data.updatedAt && data.updatedAt === lastInvSaveAt) return;
+        if (data && (Array.isArray(data.items) || data.updatedAt)) {
+          window.applyRemoteInventory(Array.isArray(data.items) ? data.items : []);
+        }
       });
     });
   </script>
