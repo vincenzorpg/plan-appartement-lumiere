@@ -249,6 +249,55 @@
       display: none !important;
     }
 
+    /* CONTENEUR VUE 3D INTERACTIVE */
+    #viewer-3d-wrapper {
+      display: none;
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #eef2f6;
+    }
+    #viewer-3d-canvas {
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+    .controls-3d-bar {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(203, 213, 225, 0.9);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      z-index: 15;
+      max-width: 95%;
+    }
+    .hint-3d {
+      position: absolute;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      color: #fff;
+      font-size: 11px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      pointer-events: none;
+      white-space: nowrap;
+      z-index: 15;
+    }
+
     /* FLOATING ACTION BAR POUR MEUBLE SÉLECTIONNÉ */
     .floating-selection-bar {
       position: absolute;
@@ -702,6 +751,7 @@
         <button class="floor-tab" id="view-3e" onclick="setView('3e')">3e (Jour)</button>
         <button class="floor-tab" id="view-4e" onclick="setView('4e')">4e (Nuit)</button>
         <button class="floor-tab active" id="view-duplex" onclick="setView('duplex')">Duplex</button>
+        <button class="floor-tab" id="view-3d" onclick="setView('3d')" style="color:#0284c7;">🧊 3D</button>
       </div>
       <button class="btn active desktop-only" id="toggle-grid" onclick="toggleLayer('grid')">Grille</button>
       <button class="btn active" id="toggle-cotes" onclick="toggleLayer('cotes')">Cotes</button>
@@ -1242,6 +1292,19 @@
             <g id="ruler-layer-4eme" style="pointer-events:none;"></g>
           </svg>
         </div>
+      </div>
+
+      <!-- VUE 3D INTERACTIVE (THREE.JS) -->
+      <div id="viewer-3d-wrapper">
+        <div class="controls-3d-bar">
+          <button class="btn active" id="btn-3d-duplex" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('duplex')">🏠 Duplex 3D</button>
+          <button class="btn" id="btn-3d-3e" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('3e')">⬇️ 3e Étage</button>
+          <button class="btn" id="btn-3d-4e" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('4e')">⬆️ 4e Étage</button>
+          <button class="btn" id="btn-3d-walls" style="font-size:12px; padding:5px 9px;" onclick="window.toggle3DWallCut && window.toggle3DWallCut()">🧱 Murs bas</button>
+          <button class="btn" style="font-size:12px; padding:5px 9px;" onclick="window.reset3DCamera && window.reset3DCamera()">🎯 Recentrer</button>
+        </div>
+        <div id="viewer-3d-canvas"></div>
+        <div class="hint-3d">👆 1 doigt / clic : tourner • 🤏 2 doigts / molette : zoomer</div>
       </div>
 
       <!-- Barre flottante d'actions rapides sur le meuble sélectionné -->
@@ -1994,6 +2057,9 @@
 
       localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
       updateUrlState();
+      if (typeof window.sync3DFurniture === 'function') {
+        window.sync3DFurniture();
+      }
       if (shouldSave && typeof window.savePlanToCloud === 'function') {
         window.savePlanToCloud();
       }
@@ -2033,6 +2099,9 @@
       if (didMove) {
         localStorage.setItem('lumiere_duplex_furniture', JSON.stringify(furniture));
         updateUrlState();
+        if (typeof window.sync3DFurniture === 'function') {
+          window.sync3DFurniture();
+        }
         if (typeof window.savePlanToCloud === 'function') {
           window.savePlanToCloud();
         }
@@ -2555,7 +2624,22 @@
       document.getElementById('view-duplex').classList.toggle('active', mode === 'duplex');
       document.getElementById('view-3e').classList.toggle('active', mode === '3e');
       document.getElementById('view-4e').classList.toggle('active', mode === '4e');
+      const btn3d = document.getElementById('view-3d');
+      if (btn3d) btn3d.classList.toggle('active', mode === '3d');
+
       const wrap = document.getElementById('plans-wrapper');
+      const v3d = document.getElementById('viewer-3d-wrapper');
+      if (mode === '3d') {
+        wrap.style.display = 'none';
+        if (v3d) v3d.style.display = 'block';
+        selectFurniture(null);
+        if (typeof window.open3DView === 'function') window.open3DView();
+        return;
+      }
+
+      if (v3d) v3d.style.display = 'none';
+      if (typeof window.close3DView === 'function') window.close3DView();
+      wrap.style.display = 'flex';
       wrap.classList.toggle('duplex-mode', mode === 'duplex');
       document.getElementById('card-3e').style.display = (mode === 'duplex' || mode === '3e') ? 'flex' : 'none';
       document.getElementById('card-4e').style.display = (mode === 'duplex' || mode === '4e') ? 'flex' : 'none';
@@ -3132,5 +3216,8 @@
       });
     });
   </script>
+
+  <!-- MOTEUR 3D INTERACTIF (THREE.JS) -->
+  <script type="module" src="./viewer3d.js"></script>
 </body>
 </html>
