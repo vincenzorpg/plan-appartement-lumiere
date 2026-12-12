@@ -713,6 +713,7 @@ function init3D() {
   floor4Group.add(furniture4Group);
   scene.add(floor4Group);
 
+  isInitialized = true;
   applyWallCutHeight();
   set3DFloorMode('duplex');
   syncFurniture3D();
@@ -765,7 +766,6 @@ function init3D() {
     if (k === 'd' || e.key === 'ArrowRight') walkKeys.right = false;
   });
 
-  isInitialized = true;
   animate3D();
 }
 
@@ -904,6 +904,7 @@ function enterWalkMode(spotKey = 'sejour') {
   if (hint) hint.textContent = '🚶 Visite : Glisser pour regarder à 360° • ZQSD / Flèches ou pad pour marcher';
 
   teleportWalk(spotKey);
+  syncFurniture3D();
 }
 
 function exitWalkMode() {
