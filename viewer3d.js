@@ -20,8 +20,30 @@ let furniture4Group = null;
 let wallMeshes = [];
 let currentMode = 'duplex'; // 'duplex' | '3e' | '4e'
 let wallCutMode = true; // true = murs mi-hauteur (1.35m) pour voir dedans, false = murs hauts (2.48m)
+let showFurniture3D = true;
+let walkMode = false;
+let walkYaw = Math.PI; // regarde vers le Sud (balcon)
+let walkPitch = -0.08;
+let walkFloor = '3e';
+let walkDragging = false;
+let walkLastX = 0, walkLastY = 0;
+const walkKeys = { fwd: false, back: false, left: false, right: false };
 let isInitialized = false;
 let isVisible = false;
+
+const WALK_SPOTS = {
+  entree:   { floor: '3e', x: 295, y: 80,  yaw: Math.PI,      label: 'Entrée' },
+  sejour:   { floor: '3e', x: 480, y: 340, yaw: Math.PI - 0.25, label: 'Séjour' },
+  cuisine:  { floor: '3e', x: 165, y: 520, yaw: Math.PI + 0.4,  label: 'Cuisine' },
+  sde3:     { floor: '3e', x: 150, y: 150, yaw: -Math.PI / 2,   label: 'Salle d\'eau' },
+  balcon1:  { floor: '3e', x: 338, y: 745, yaw: 0,              label: 'Balcon 1' },
+  degag4:   { floor: '4e', x: 335, y: 205, yaw: Math.PI,        label: 'Dégagement' },
+  ch1:      { floor: '4e', x: 565, y: 380, yaw: Math.PI - 0.15, label: 'Chambre 1' },
+  ch2:      { floor: '4e', x: 347, y: 380, yaw: Math.PI,        label: 'Chambre 2' },
+  ch3:      { floor: '4e', x: 130, y: 420, yaw: Math.PI + 0.15, label: 'Chambre 3' },
+  sdb4:     { floor: '4e', x: 125, y: 115, yaw: 0,              label: 'Salle de bains' },
+  balcon2:  { floor: '4e', x: 338, y: 810, yaw: 0,              label: 'Balcon 2' }
+};
 
 // Générateur de textures procédurales haute définition (Parquet, Carrelage, Balcon)
 function makeParquetTexture() {
@@ -696,8 +718,84 @@ function init3D() {
   syncFurniture3D();
 
   window.addEventListener('resize', onResize3D);
+
+  // Contrôles souris/tactile pour tourner la tête en mode Visite 3D
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', (e) => {
+    if (!walkMode) return;
+    walkDragging = true;
+    walkLastX = e.clientX;
+    walkLastY = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!walkMode || !walkDragging) return;
+    const dx = e.clientX - walkLastX;
+    const dy = e.clientY - walkLastY;
+    walkLastX = e.clientX;
+    walkLastY = e.clientY;
+    walkYaw -= dx * 0.0055;
+    walkPitch = Math.max(-1.15, Math.min(1.15, walkPitch - dy * 0.0045));
+    updateWalkCameraLook();
+  });
+  window.addEventListener('pointerup', () => { walkDragging = false; });
+
+  // Contrôles clavier ZQSD / WASD / Flèches en mode Visite 3D
+  window.addEventListener('keydown', (e) => {
+    if (!walkMode || !isVisible) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    const k = e.key.toLowerCase();
+    if (k === 'z' || k === 'w' || e.key === 'ArrowUp') walkKeys.fwd = true;
+    if (k === 's' || e.key === 'ArrowDown') walkKeys.back = true;
+    if (k === 'q' || k === 'a' || e.key === 'ArrowLeft') walkKeys.left = true;
+    if (k === 'd' || e.key === 'ArrowRight') walkKeys.right = true;
+  });
+  window.addEventListener('keyup', (e) => {
+    const k = e.key.toLowerCase();
+    if (k === 'z' || k === 'w' || e.key === 'ArrowUp') walkKeys.fwd = false;
+    if (k === 's' || e.key === 'ArrowDown') walkKeys.back = false;
+    if (k === 'q' || k === 'a' || e.key === 'ArrowLeft') walkKeys.left = false;
+    if (k === 'd' || e.key === 'ArrowRight') walkKeys.right = false;
+  });
+
   isInitialized = true;
   animate3D();
+}
+
+function updateWalkCameraLook() {
+  if (!camera) return;
+  const tx = camera.position.x - Math.sin(walkYaw) * Math.cos(walkPitch);
+  const ty = camera.position.y + Math.sin(walkPitch);
+  const tz = camera.position.z - Math.cos(walkYaw) * Math.cos(walkPitch);
+  camera.lookAt(tx, ty, tz);
+}
+
+function stepWalkMovement() {
+  const speed = 0.065;
+  const sinY = Math.sin(walkYaw);
+  const cosY = Math.cos(walkYaw);
+  let moved = false;
+  if (walkKeys.fwd) {
+    camera.position.x -= sinY * speed;
+    camera.position.z -= cosY * speed;
+    moved = true;
+  }
+  if (walkKeys.back) {
+    camera.position.x += sinY * speed;
+    camera.position.z += cosY * speed;
+    moved = true;
+  }
+  if (walkKeys.left) {
+    camera.position.x -= cosY * speed;
+    camera.position.z += sinY * speed;
+    moved = true;
+  }
+  if (walkKeys.right) {
+    camera.position.x += cosY * speed;
+    camera.position.z -= sinY * speed;
+    moved = true;
+  }
+  if (moved) updateWalkCameraLook();
 }
 
 function onResize3D() {
@@ -713,7 +811,11 @@ function animate3D() {
   if (!isInitialized) return;
   animId = requestAnimationFrame(animate3D);
   if (!isVisible) return;
-  controls.update();
+  if (walkMode) {
+    stepWalkMovement();
+  } else {
+    controls.update();
+  }
   renderer.render(scene, camera);
 }
 
@@ -759,11 +861,72 @@ function syncFurniture3D() {
   if (!isInitialized || typeof window.getFurnitureState !== 'function') return;
   furniture3Group.clear();
   furniture4Group.clear();
+  furniture3Group.visible = showFurniture3D;
+  furniture4Group.visible = showFurniture3D;
   const list = window.getFurnitureState() || [];
   list.forEach(item => {
     const mesh = createFurnitureMesh3D(item);
     if (item.floor === '3eme') furniture3Group.add(mesh);
     else furniture4Group.add(mesh);
+  });
+}
+
+function enterWalkMode(spotKey = 'sejour') {
+  if (!isInitialized) init3D();
+  walkMode = true;
+  controls.enabled = false;
+  // Murs pleine hauteur pour une vraie immersion intérieure !
+  wallCutMode = false;
+  applyWallCutHeight();
+  const btnW = document.getElementById('btn-3d-walls');
+  if (btnW) btnW.textContent = '🧱 Murs hauts';
+
+  const walkBtn = document.getElementById('btn-3d-walk');
+  if (walkBtn) walkBtn.classList.add('active');
+  ['duplex', '3e', '4e'].forEach(id => {
+    const b = document.getElementById('btn-3d-' + id);
+    if (b) b.classList.remove('active');
+  });
+
+  const walkUi = document.getElementById('walk-3d-ui');
+  if (walkUi) walkUi.style.display = 'flex';
+  const hint = document.getElementById('hint-3d-text');
+  if (hint) hint.textContent = '🚶 Visite : Glisser pour regarder à 360° • ZQSD / Flèches ou pad pour marcher';
+
+  teleportWalk(spotKey);
+}
+
+function exitWalkMode() {
+  walkMode = false;
+  walkKeys.fwd = walkKeys.back = walkKeys.left = walkKeys.right = false;
+  if (controls) controls.enabled = true;
+  const walkBtn = document.getElementById('btn-3d-walk');
+  if (walkBtn) walkBtn.classList.remove('active');
+  const walkUi = document.getElementById('walk-3d-ui');
+  if (walkUi) walkUi.style.display = 'none';
+  const hint = document.getElementById('hint-3d-text');
+  if (hint) hint.textContent = '👆 1 doigt / clic : tourner • 🤏 2 doigts / molette : zoomer';
+}
+
+function teleportWalk(spotKey) {
+  const spot = WALK_SPOTS[spotKey] || WALK_SPOTS.sejour;
+  walkFloor = spot.floor;
+  if (spot.floor === '3e') {
+    floor3Group.visible = true;
+    floor4Group.visible = false;
+    camera.position.set(px(spot.x), 1.62, pz(spot.y));
+  } else {
+    floor3Group.visible = false;
+    floor4Group.visible = true;
+    floor4Group.position.y = 0;
+    camera.position.set(px(spot.x), 1.62, pz(spot.y) - 0.65);
+  }
+  walkYaw = spot.yaw;
+  walkPitch = -0.08;
+  updateWalkCameraLook();
+
+  document.querySelectorAll('.walk-spot-btn').forEach(b => {
+    b.classList.toggle('active', b.getAttribute('data-spot') === spotKey);
   });
 }
 
@@ -778,6 +941,7 @@ window.open3DView = () => {
 
 window.close3DView = () => {
   isVisible = false;
+  walkKeys.fwd = walkKeys.back = walkKeys.left = walkKeys.right = false;
 };
 
 window.sync3DFurniture = () => {
@@ -786,7 +950,44 @@ window.sync3DFurniture = () => {
 
 window.set3DMode = (mode) => {
   if (!isInitialized) init3D();
+  if (walkMode) {
+    exitWalkMode();
+    wallCutMode = true;
+    applyWallCutHeight();
+    const btnW = document.getElementById('btn-3d-walls');
+    if (btnW) btnW.textContent = '🧱 Murs bas';
+  }
   set3DFloorMode(mode);
+  window.reset3DCamera();
+};
+
+window.toggle3DWalkMode = () => {
+  if (!isInitialized) init3D();
+  if (walkMode) {
+    window.set3DMode('duplex');
+  } else {
+    enterWalkMode(currentMode === '4e' ? 'degag4' : 'sejour');
+  }
+};
+
+window.teleport3DWalk = (spotKey) => {
+  if (!walkMode) enterWalkMode(spotKey);
+  else teleportWalk(spotKey);
+};
+
+window.set3DWalkMove = (dir, active) => {
+  walkKeys[dir] = active;
+};
+
+window.toggle3DFurniture = () => {
+  showFurniture3D = !showFurniture3D;
+  if (furniture3Group) furniture3Group.visible = showFurniture3D;
+  if (furniture4Group) furniture4Group.visible = showFurniture3D;
+  const btn = document.getElementById('btn-3d-furn');
+  if (btn) {
+    btn.classList.toggle('active', showFurniture3D);
+    btn.textContent = showFurniture3D ? '🛋️ Meubles' : '🛋️ Vide';
+  }
 };
 
 window.toggle3DWallCut = () => {
@@ -798,6 +999,10 @@ window.toggle3DWallCut = () => {
 
 window.reset3DCamera = () => {
   if (!isInitialized) return;
+  if (walkMode) {
+    teleportWalk(walkFloor === '4e' ? 'degag4' : 'sejour');
+    return;
+  }
   if (currentMode === 'duplex') {
     camera.position.set(6.5, 9.5, 9.5);
     controls.target.set(0, 1.8, 0);

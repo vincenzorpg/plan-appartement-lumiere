@@ -295,8 +295,74 @@
       border-radius: 999px;
       pointer-events: none;
       white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
       z-index: 15;
     }
+    #walk-3d-ui {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 16;
+    }
+    .walk-rooms-bar {
+      position: absolute;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: auto;
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(8px);
+      padding: 6px 8px;
+      border-radius: 10px;
+      max-width: 95%;
+    }
+    .walk-spot-btn {
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .walk-spot-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .walk-dpad {
+      position: absolute;
+      bottom: 44px;
+      left: 16px;
+      pointer-events: auto;
+      display: grid;
+      grid-template-columns: 44px 44px 44px;
+      grid-template-rows: 44px 44px;
+      gap: 5px;
+    }
+    .dpad-btn {
+      background: rgba(15, 23, 42, 0.82);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.25);
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      user-select: none;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .dpad-btn:active { background: #0284c7; }
 
     /* FLOATING ACTION BAR POUR MEUBLE SÉLECTIONNÉ */
     .floating-selection-bar {
@@ -1297,14 +1363,42 @@
       <!-- VUE 3D INTERACTIVE (THREE.JS) -->
       <div id="viewer-3d-wrapper">
         <div class="controls-3d-bar">
-          <button class="btn active" id="btn-3d-duplex" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('duplex')">🏠 Duplex 3D</button>
-          <button class="btn" id="btn-3d-3e" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('3e')">⬇️ 3e Étage</button>
-          <button class="btn" id="btn-3d-4e" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('4e')">⬆️ 4e Étage</button>
+          <button class="btn active" id="btn-3d-duplex" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('duplex')">🏠 Duplex</button>
+          <button class="btn" id="btn-3d-3e" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('3e')">⬇️ 3e</button>
+          <button class="btn" id="btn-3d-4e" style="font-size:12px; padding:5px 9px;" onclick="window.set3DMode && window.set3DMode('4e')">⬆️ 4e</button>
+          <button class="btn" id="btn-3d-walk" style="font-size:12px; padding:5px 9px; border-color:#ec4899; color:#db2777;" onclick="window.toggle3DWalkMode && window.toggle3DWalkMode()">🚶 Visite</button>
+          <button class="btn active" id="btn-3d-furn" style="font-size:12px; padding:5px 9px;" onclick="window.toggle3DFurniture && window.toggle3DFurniture()">🛋️ Meubles</button>
           <button class="btn" id="btn-3d-walls" style="font-size:12px; padding:5px 9px;" onclick="window.toggle3DWallCut && window.toggle3DWallCut()">🧱 Murs bas</button>
-          <button class="btn" style="font-size:12px; padding:5px 9px;" onclick="window.reset3DCamera && window.reset3DCamera()">🎯 Recentrer</button>
+          <button class="btn" style="font-size:12px; padding:5px 9px;" onclick="window.reset3DCamera && window.reset3DCamera()">🎯</button>
         </div>
+
+        <!-- Interface de Visite Intérieure 3D (téléportation pièces + pad mobile) -->
+        <div id="walk-3d-ui">
+          <div class="walk-rooms-bar">
+            <button class="walk-spot-btn" data-spot="entree" onclick="window.teleport3DWalk('entree')">3e Entrée</button>
+            <button class="walk-spot-btn active" data-spot="sejour" onclick="window.teleport3DWalk('sejour')">3e Séjour</button>
+            <button class="walk-spot-btn" data-spot="cuisine" onclick="window.teleport3DWalk('cuisine')">3e Cuisine</button>
+            <button class="walk-spot-btn" data-spot="sde3" onclick="window.teleport3DWalk('sde3')">3e S. d'eau</button>
+            <button class="walk-spot-btn" data-spot="balcon1" onclick="window.teleport3DWalk('balcon1')">3e Balcon</button>
+            <button class="walk-spot-btn" data-spot="degag4" onclick="window.teleport3DWalk('degag4')">4e Couloir</button>
+            <button class="walk-spot-btn" data-spot="ch1" onclick="window.teleport3DWalk('ch1')">4e Ch.1</button>
+            <button class="walk-spot-btn" data-spot="ch2" onclick="window.teleport3DWalk('ch2')">4e Ch.2</button>
+            <button class="walk-spot-btn" data-spot="ch3" onclick="window.teleport3DWalk('ch3')">4e Ch.3</button>
+            <button class="walk-spot-btn" data-spot="sdb4" onclick="window.teleport3DWalk('sdb4')">4e SDB</button>
+            <button class="walk-spot-btn" data-spot="balcon2" onclick="window.teleport3DWalk('balcon2')">4e Balcon</button>
+          </div>
+          <div class="walk-dpad">
+            <div></div>
+            <button class="dpad-btn" onpointerdown="window.set3DWalkMove('fwd',true)" onpointerup="window.set3DWalkMove('fwd',false)" onpointerleave="window.set3DWalkMove('fwd',false)" onpointercancel="window.set3DWalkMove('fwd',false)">▲</button>
+            <div></div>
+            <button class="dpad-btn" onpointerdown="window.set3DWalkMove('left',true)" onpointerup="window.set3DWalkMove('left',false)" onpointerleave="window.set3DWalkMove('left',false)" onpointercancel="window.set3DWalkMove('left',false)">◀</button>
+            <button class="dpad-btn" onpointerdown="window.set3DWalkMove('back',true)" onpointerup="window.set3DWalkMove('back',false)" onpointerleave="window.set3DWalkMove('back',false)" onpointercancel="window.set3DWalkMove('back',false)">▼</button>
+            <button class="dpad-btn" onpointerdown="window.set3DWalkMove('right',true)" onpointerup="window.set3DWalkMove('right',false)" onpointerleave="window.set3DWalkMove('right',false)" onpointercancel="window.set3DWalkMove('right',false)">▶</button>
+          </div>
+        </div>
+
         <div id="viewer-3d-canvas"></div>
-        <div class="hint-3d">👆 1 doigt / clic : tourner • 🤏 2 doigts / molette : zoomer</div>
+        <div class="hint-3d" id="hint-3d-text">👆 1 doigt / clic : tourner • 🤏 2 doigts / molette : zoomer</div>
       </div>
 
       <!-- Barre flottante d'actions rapides sur le meuble sélectionné -->
