@@ -309,19 +309,20 @@
     }
     .walk-rooms-bar {
       position: absolute;
-      top: 64px;
-      left: 50%;
-      transform: translateX(-50%);
+      bottom: 44px;
+      right: 12px;
+      left: 162px;
       pointer-events: auto;
       display: flex;
       gap: 4px;
       flex-wrap: wrap;
-      justify-content: center;
+      justify-content: flex-end;
       background: rgba(15, 23, 42, 0.84);
       backdrop-filter: blur(8px);
       padding: 6px 8px;
       border-radius: 10px;
-      max-width: 95%;
+      max-height: 110px;
+      overflow-y: auto;
     }
     .walk-spot-btn {
       border: 1px solid rgba(255,255,255,0.18);
@@ -3312,6 +3313,6 @@
   </script>
 
   <!-- MOTEUR 3D INTERACTIF (THREE.JS) -->
-  <script type="module" src="./viewer3d.js"></script>
+  <script type="module" src="./viewer3d.js?v=3"></script>
 </body>
 </html>

@@ -723,21 +723,28 @@ function init3D() {
   const dom = renderer.domElement;
   dom.addEventListener('pointerdown', (e) => {
     if (!walkMode) return;
+    e.preventDefault();
     walkDragging = true;
     walkLastX = e.clientX;
     walkLastY = e.clientY;
+    try { dom.setPointerCapture(e.pointerId); } catch (err) {}
   });
-  window.addEventListener('pointermove', (e) => {
+  dom.addEventListener('pointermove', (e) => {
     if (!walkMode || !walkDragging) return;
+    e.preventDefault();
     const dx = e.clientX - walkLastX;
     const dy = e.clientY - walkLastY;
     walkLastX = e.clientX;
     walkLastY = e.clientY;
-    walkYaw -= dx * 0.0055;
-    walkPitch = Math.max(-1.15, Math.min(1.15, walkPitch - dy * 0.0045));
+    walkYaw -= dx * 0.006;
+    walkPitch = Math.max(-1.05, Math.min(1.05, walkPitch - dy * 0.005));
     updateWalkCameraLook();
   });
-  window.addEventListener('pointerup', () => { walkDragging = false; });
+  dom.addEventListener('pointerup', (e) => {
+    walkDragging = false;
+    try { dom.releasePointerCapture(e.pointerId); } catch (err) {}
+  });
+  dom.addEventListener('pointercancel', () => { walkDragging = false; });
 
   // Contrôles clavier ZQSD / WASD / Flèches en mode Visite 3D
   window.addEventListener('keydown', (e) => {
@@ -875,6 +882,9 @@ function enterWalkMode(spotKey = 'sejour') {
   if (!isInitialized) init3D();
   walkMode = true;
   controls.enabled = false;
+  // Grand angle 70° pour une vraie sensation d'espace en visite intérieure !
+  camera.fov = 70;
+  camera.updateProjectionMatrix();
   // Murs pleine hauteur pour une vraie immersion intérieure !
   wallCutMode = false;
   applyWallCutHeight();
@@ -889,7 +899,7 @@ function enterWalkMode(spotKey = 'sejour') {
   });
 
   const walkUi = document.getElementById('walk-3d-ui');
-  if (walkUi) walkUi.style.display = 'flex';
+  if (walkUi) walkUi.style.display = 'block';
   const hint = document.getElementById('hint-3d-text');
   if (hint) hint.textContent = '🚶 Visite : Glisser pour regarder à 360° • ZQSD / Flèches ou pad pour marcher';
 
@@ -899,6 +909,10 @@ function enterWalkMode(spotKey = 'sejour') {
 function exitWalkMode() {
   walkMode = false;
   walkKeys.fwd = walkKeys.back = walkKeys.left = walkKeys.right = false;
+  if (camera) {
+    camera.fov = 45;
+    camera.updateProjectionMatrix();
+  }
   if (controls) controls.enabled = true;
   const walkBtn = document.getElementById('btn-3d-walk');
   if (walkBtn) walkBtn.classList.remove('active');
