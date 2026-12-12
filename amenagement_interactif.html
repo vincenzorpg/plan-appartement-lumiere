@@ -2247,6 +2247,7 @@
     const defaultInventory = [
       { id: 'inv_lit', name: 'Lit 160×200', icon: '🛏️', w: 160, h: 200, floor: '4eme', color: '#93c5fd' },
       { id: 'inv_mezz', name: 'Mezzanine 140×200', icon: '🪜', w: 140, h: 200, floor: '4eme', color: '#e9d5ff' },
+      { id: 'inv_mezz90', name: 'Mezzanine 90×200', icon: '🪜', w: 90, h: 200, floor: '4eme', color: '#ddd6fe' },
       { id: 'inv_bur', name: 'Bureau Gaming', icon: '🖥️', w: 160, h: 80, floor: '4eme', color: '#6ee7b7' },
       { id: 'inv_clic', name: 'Clic-clac 140×200', icon: '🛋️', w: 140, h: 200, floor: '3eme', color: '#bfdbfe' },
       { id: 'inv_tab', name: 'Table 160×90 + 4 ch.', icon: '🍽️', w: 160, h: 90, floor: '3eme', color: '#fde68a' },
@@ -3301,6 +3302,11 @@
             changed = true;
           }
           localStorage.setItem("lumiere_vasque_added", "1");
+          if (!localStorage.getItem("lumiere_mezz90_added") && !list.some(i => (i.name || "").toLowerCase().includes("90") && (i.name || "").toLowerCase().includes("mezzanine"))) {
+            list.push({ id: "inv_mezz90", name: "Mezzanine 90×200", icon: "🪜", w: 90, h: 200, floor: "4eme", color: "#ddd6fe" });
+            changed = true;
+          }
+          localStorage.setItem("lumiere_mezz90_added", "1");
           if (changed) {
             window.applyRemoteInventory(list);
             await window.saveInventoryToCloud();
