@@ -1,8 +1,8 @@
-const CACHE_NAME = 'duplex-lumiere-v4';
+const CACHE_NAME = 'duplex-lumiere-v5';
 const ASSETS = [
   './',
   './index.html',
-  './viewer3d.js?v=4',
+  './viewer3d.js?v=5',
   './manifest.webmanifest',
   './favicon.svg',
   './icon-192.png',

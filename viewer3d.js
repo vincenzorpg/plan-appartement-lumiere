@@ -471,49 +471,65 @@ function createFurnitureMesh3D(item) {
   const isToilet = lower.includes('toilette') || lower.includes('wc') || icon === '🚽';
   const isSink = lower.includes('vasque') || lower.includes('lavabo') || icon === '🚰';
 
+  // Hauteur réelle en mètres (personnalisable par meuble en cm !)
+  let defaultCm = 80;
+  if (isMezz) defaultCm = 205;
+  else if (isWardrobe) defaultCm = lower.includes('commode') ? 85 : 205;
+  else if (isShelf) defaultCm = (lower.includes('2×2') || lower.includes('2x2')) ? 77 : ((lower.includes('3×3') || lower.includes('3x3')) ? 112 : 150);
+  else if (isDesk || isTable) defaultCm = 75;
+  else if (isSofa) defaultCm = 82;
+  else if (isBed) defaultCm = 100;
+  else if (isSink) defaultCm = 85;
+  else if (isToilet) defaultCm = 78;
+  const H = Math.max(0.15, (Number(item.height) || defaultCm) * SCALE);
+
   const g = new THREE.Group();
 
   if (isToilet) {
-    const tank = new THREE.Mesh(new THREE.BoxGeometry(isHoriz ? w * 0.28 : w * 0.9, 0.78, isHoriz ? d * 0.9 : d * 0.28), m.whiteCeramic);
-    tank.position.set(isHoriz ? -w * 0.36 : 0, 0.39, isHoriz ? 0 : -d * 0.36);
+    const tank = new THREE.Mesh(new THREE.BoxGeometry(isHoriz ? w * 0.28 : w * 0.9, H, isHoriz ? d * 0.9 : d * 0.28), m.whiteCeramic);
+    tank.position.set(isHoriz ? -w * 0.36 : 0, H / 2, isHoriz ? 0 : -d * 0.36);
     g.add(tank);
-    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(w, d) * 0.44, Math.min(w, d) * 0.34, 0.42, 18), m.whiteCeramic);
-    bowl.position.set(isHoriz ? w * 0.14 : 0, 0.21, isHoriz ? 0 : d * 0.14);
+    const bowlH = Math.min(0.42, H * 0.55);
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(Math.min(w, d) * 0.44, Math.min(w, d) * 0.34, bowlH, 18), m.whiteCeramic);
+    bowl.position.set(isHoriz ? w * 0.14 : 0, bowlH / 2, isHoriz ? 0 : d * 0.14);
     g.add(bowl);
   } else if (isSink) {
-    const cab = new THREE.Mesh(new THREE.BoxGeometry(w, 0.82, d), colorMat);
-    cab.position.y = 0.41;
+    const cabH = Math.max(0.3, H - 0.03);
+    const cab = new THREE.Mesh(new THREE.BoxGeometry(w, cabH, d), colorMat);
+    cab.position.y = cabH / 2;
     cab.castShadow = true;
     g.add(cab);
     const basin = new THREE.Mesh(new THREE.BoxGeometry(w * 0.76, 0.08, d * 0.68), m.whiteCeramic);
-    basin.position.y = 0.84;
+    basin.position.y = cabH + 0.02;
     g.add(basin);
     const tap = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.16, 10), m.chrome);
-    tap.position.set(isHoriz ? 0 : -w * 0.36, 0.92, isHoriz ? -d * 0.36 : 0);
+    tap.position.set(isHoriz ? 0 : -w * 0.36, cabH + 0.10, isHoriz ? -d * 0.36 : 0);
     g.add(tap);
   } else if (isBed || isMezz) {
-    const baseY = isMezz ? 1.62 : 0.0;
+    const baseY = isMezz ? Math.max(1.10, H - 0.43) : 0.0;
     const matH = 0.22;
     if (isMezz) {
-      // 4 poteaux (2.05m de haut) + garde-corps + échelle
+      // 4 poteaux de hauteur H + garde-corps + échelle
       const postMat = new THREE.MeshStandardMaterial({ color: 0x6b21a8, roughness: 0.45 });
       [[-w/2+0.04, -d/2+0.04], [w/2-0.04, -d/2+0.04], [-w/2+0.04, d/2-0.04], [w/2-0.04, d/2-0.04]].forEach(([ox, oz]) => {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, 2.05, 0.07), postMat);
-        post.position.set(ox, 1.025, oz);
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.07, H, 0.07), postMat);
+        post.position.set(ox, H / 2, oz);
         post.castShadow = true;
         g.add(post);
       });
       // Garde-corps
+      const railY = Math.max(baseY + 0.35, H - 0.05);
       const rail1 = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, 0.04), postMat);
-      rail1.position.set(0, 2.0, -d / 2 + 0.04);
+      rail1.position.set(0, railY, -d / 2 + 0.04);
       g.add(rail1);
       const rail2 = new THREE.Mesh(new THREE.BoxGeometry(w * 0.75, 0.05, 0.04), postMat);
-      rail2.position.set(-w * 0.12, 2.0, d / 2 - 0.04);
+      rail2.position.set(-w * 0.12, railY, d / 2 - 0.04);
       g.add(rail2);
-      // Échelle verticale
-      for (let s = 0; s < 5; s++) {
+      // Échelle verticale adaptée à baseY
+      const rungs = Math.max(3, Math.round(baseY / 0.32));
+      for (let s = 0; s < rungs; s++) {
         const rung = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.03, 0.03), postMat);
-        rung.position.set(w / 2 - 0.22, 0.3 + s * 0.33, d / 2 + 0.02);
+        rung.position.set(w / 2 - 0.22, 0.28 + (s * (baseY - 0.25)) / Math.max(1, rungs - 1), d / 2 + 0.02);
         g.add(rung);
       }
     }
@@ -526,13 +542,14 @@ function createFurnitureMesh3D(item) {
     mattress.position.y = baseY + 0.22 + matH / 2;
     g.add(mattress);
 
-    // Tête de lit (sauf mezzanine)
+    // Tête de lit à hauteur H (sauf mezzanine)
     if (!isMezz) {
+      const hbH = Math.max(0.50, H);
       const hb = new THREE.Mesh(
-        new THREE.BoxGeometry(isHoriz ? 0.09 : w, 1.02, isHoriz ? d : 0.09),
+        new THREE.BoxGeometry(isHoriz ? 0.09 : w, hbH, isHoriz ? d : 0.09),
         frameMat
       );
-      hb.position.set(isHoriz ? -w / 2 + 0.045 : 0, 0.51, isHoriz ? 0 : -d / 2 + 0.045);
+      hb.position.set(isHoriz ? -w / 2 + 0.045 : 0, hbH / 2, isHoriz ? 0 : -d / 2 + 0.045);
       hb.castShadow = true;
       g.add(hb);
     }
@@ -561,34 +578,36 @@ function createFurnitureMesh3D(item) {
       g.add(pil);
     }
   } else if (isSofa) {
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(w, 0.42, d), colorMat);
-    seat.position.y = 0.21;
+    const seatH = Math.min(0.45, H * 0.52);
+    const seat = new THREE.Mesh(new THREE.BoxGeometry(w, seatH, d), colorMat);
+    seat.position.y = seatH / 2;
     seat.castShadow = true;
     g.add(seat);
     const back = new THREE.Mesh(
-      new THREE.BoxGeometry(isHoriz ? w : 0.24, 0.82, isHoriz ? 0.24 : d),
+      new THREE.BoxGeometry(isHoriz ? w : 0.24, H, isHoriz ? 0.24 : d),
       colorMat
     );
-    back.position.set(isHoriz ? 0 : -w / 2 + 0.12, 0.41, isHoriz ? -d / 2 + 0.12 : 0);
+    back.position.set(isHoriz ? 0 : -w / 2 + 0.12, H / 2, isHoriz ? -d / 2 + 0.12 : 0);
     back.castShadow = true;
     g.add(back);
   } else if (isDesk) {
-    // Plateau à 75 cm + 4 pieds métal noir
+    // Plateau à hauteur H + 4 pieds métal noir
+    const legH = Math.max(0.2, H - 0.03);
     const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.04, d), colorMat);
-    top.position.y = 0.74;
+    top.position.y = H - 0.02;
     top.castShadow = true;
     g.add(top);
     [[-w/2+0.05, -d/2+0.05], [w/2-0.05, -d/2+0.05], [-w/2+0.05, d/2-0.05], [w/2-0.05, d/2-0.05]].forEach(([ox, oz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.72, 0.05), m.darkMetal);
-      leg.position.set(ox, 0.36, oz);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.05, legH, 0.05), m.darkMetal);
+      leg.position.set(ox, legH / 2, oz);
       g.add(leg);
     });
-    // Double écran gaming sur le bureau
+    // Double écran gaming posé sur H
     const mon1 = new THREE.Mesh(new THREE.BoxGeometry(isHoriz ? 0.52 : 0.04, 0.34, isHoriz ? 0.04 : 0.52), m.darkMetal);
-    mon1.position.set(isHoriz ? -0.28 : -w * 0.28, 1.02, isHoriz ? -d * 0.28 : -0.28);
+    mon1.position.set(isHoriz ? -0.28 : -w * 0.28, H + 0.27, isHoriz ? -d * 0.28 : -0.28);
     g.add(mon1);
     const mon2 = new THREE.Mesh(new THREE.BoxGeometry(isHoriz ? 0.52 : 0.04, 0.34, isHoriz ? 0.04 : 0.52), m.darkMetal);
-    mon2.position.set(isHoriz ? 0.28 : -w * 0.28, 1.02, isHoriz ? -d * 0.28 : 0.28);
+    mon2.position.set(isHoriz ? 0.28 : -w * 0.28, H + 0.27, isHoriz ? -d * 0.28 : 0.28);
     g.add(mon2);
     // Fauteuil gaming devant
     const chairSeat = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.1, 0.48), m.darkMetal);
@@ -598,46 +617,43 @@ function createFurnitureMesh3D(item) {
     chairBack.position.set(isHoriz ? 0 : w / 2 + 0.34, 0.80, isHoriz ? d / 2 + 0.34 : 0);
     g.add(chairBack);
   } else if (isTable) {
+    const legH = Math.max(0.2, H - 0.03);
     const top = new THREE.Mesh(new THREE.BoxGeometry(w, 0.05, d), colorMat);
-    top.position.y = 0.75;
+    top.position.y = H - 0.025;
     top.castShadow = true;
     g.add(top);
     [[-w/2+0.06, -d/2+0.06], [w/2-0.06, -d/2+0.06], [-w/2+0.06, d/2-0.06], [w/2-0.06, d/2-0.06]].forEach(([ox, oz]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.73, 0.06), m.woodCounter);
-      leg.position.set(ox, 0.365, oz);
+      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, legH, 0.06), m.woodCounter);
+      leg.position.set(ox, legH / 2, oz);
       g.add(leg);
     });
-    // 4 chaises 3D autour
-    const chMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
-    const chairCoords = isHoriz
-      ? [[-w*0.24, -d/2-0.18, 0], [w*0.24, -d/2-0.18, 0], [-w*0.24, d/2+0.18, Math.PI], [w*0.24, d/2+0.18, Math.PI]]
-      : [[-w/2-0.18, -d*0.24, Math.PI/2], [-w/2-0.18, d*0.24, Math.PI/2], [w/2+0.18, -d*0.24, -Math.PI/2], [w/2+0.18, d*0.24, -Math.PI/2]];
-    chairCoords.forEach(([cx, cz, ry]) => {
-      const ch = new THREE.Group();
-      ch.position.set(cx, 0, cz);
-      ch.rotation.y = ry;
-      const cs = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.05, 0.40), chMat);
-      cs.position.y = 0.45;
-      ch.add(cs);
-      const cb = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.42, 0.05), m.woodCounter);
-      cb.position.set(0, 0.66, -0.18);
-      ch.add(cb);
-      g.add(ch);
-    });
-  } else if (isWardrobe) {
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, 2.05, d), colorMat);
-    body.position.y = 1.025;
-    body.castShadow = true;
-    g.add(body);
-  } else if (isShelf) {
-    const shH = lower.includes('2×2') || lower.includes('2x2') ? 0.78 : (lower.includes('3×3') || lower.includes('3x3') ? 1.12 : 1.48);
-    const body = new THREE.Mesh(new THREE.BoxGeometry(w, shH, d), colorMat);
-    body.position.y = shH / 2;
+    // 4 chaises 3D autour (si table à manger haute >= 65cm)
+    if (H >= 0.65) {
+      const chMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.6 });
+      const chairCoords = isHoriz
+        ? [[-w*0.24, -d/2-0.18, 0], [w*0.24, -d/2-0.18, 0], [-w*0.24, d/2+0.18, Math.PI], [w*0.24, d/2+0.18, Math.PI]]
+        : [[-w/2-0.18, -d*0.24, Math.PI/2], [-w/2-0.18, d*0.24, Math.PI/2], [w/2+0.18, -d*0.24, -Math.PI/2], [w/2+0.18, d*0.24, -Math.PI/2]];
+      chairCoords.forEach(([cx, cz, ry]) => {
+        const ch = new THREE.Group();
+        ch.position.set(cx, 0, cz);
+        ch.rotation.y = ry;
+        const cs = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.05, 0.40), chMat);
+        cs.position.y = 0.45;
+        ch.add(cs);
+        const cb = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.42, 0.05), m.woodCounter);
+        cb.position.set(0, 0.66, -0.18);
+        ch.add(cb);
+        g.add(ch);
+      });
+    }
+  } else if (isWardrobe || isShelf) {
+    const body = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), colorMat);
+    body.position.y = H / 2;
     body.castShadow = true;
     g.add(body);
   } else {
-    const box = new THREE.Mesh(new THREE.BoxGeometry(w, 0.75, d), colorMat);
-    box.position.y = 0.375;
+    const box = new THREE.Mesh(new THREE.BoxGeometry(w, H, d), colorMat);
+    box.position.y = H / 2;
     box.castShadow = true;
     g.add(box);
   }

@@ -870,14 +870,18 @@
           <label>Nom du meuble</label>
           <input type="text" id="insp-name" oninput="updateSelectedFurniture()" />
         </div>
-        <div class="form-row">
+        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
           <div class="form-group">
-            <label>Largeur (cm)</label>
+            <label>Larg. (cm)</label>
             <input type="number" id="insp-w" min="10" max="600" oninput="updateSelectedFurniture()" />
           </div>
           <div class="form-group">
-            <label>Profondeur (cm)</label>
+            <label>Prof. (cm)</label>
             <input type="number" id="insp-h" min="10" max="600" oninput="updateSelectedFurniture()" />
+          </div>
+          <div class="form-group">
+            <label>Haut. 3D</label>
+            <input type="number" id="insp-height" min="10" max="300" oninput="updateSelectedFurniture()" />
           </div>
         </div>
         <div class="form-row">
@@ -923,14 +927,18 @@
           <label>Nom</label>
           <input type="text" id="custom-name" value="Meuble sur-mesure" />
         </div>
-        <div class="form-row">
+        <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
           <div class="form-group">
-            <label>Largeur (cm)</label>
+            <label>Larg. (cm)</label>
             <input type="number" id="custom-w" value="120" />
           </div>
           <div class="form-group">
-            <label>Profondeur (cm)</label>
+            <label>Prof. (cm)</label>
             <input type="number" id="custom-h" value="60" />
+          </div>
+          <div class="form-group">
+            <label>Haut. 3D</label>
+            <input type="number" id="custom-height" value="80" min="10" max="300" />
           </div>
         </div>
         <div class="form-group" style="margin-bottom:8px;">
@@ -1481,14 +1489,18 @@
         <label>Nom du meuble</label>
         <input type="text" id="inv-edit-name" />
       </div>
-      <div class="form-row">
+      <div class="form-row" style="grid-template-columns: 1fr 1fr 1fr;">
         <div class="form-group">
-          <label>Largeur (cm)</label>
+          <label>Larg. (cm)</label>
           <input type="number" id="inv-edit-w" min="10" max="600" />
         </div>
         <div class="form-group">
-          <label>Profondeur (cm)</label>
+          <label>Prof. (cm)</label>
           <input type="number" id="inv-edit-h" min="10" max="600" />
+        </div>
+        <div class="form-group">
+          <label>Haut. 3D</label>
+          <input type="number" id="inv-edit-height" min="10" max="300" />
         </div>
       </div>
       <div class="form-group">
@@ -2218,7 +2230,23 @@
       return { x: Math.round(transformed.x), y: Math.round(transformed.y) };
     }
 
-    function addPreset(name, w, h, floor, color, icon = '', invId = '') {
+    function getDefaultHeightCm(name = '', icon = '') {
+      const l = (name || '').toLowerCase();
+      if (l.includes('mezzanine') || icon === '🪜') return 205;
+      if (l.includes('armoire') || l.includes('dressing') || l.includes('pax') || icon === '🚪') return 205;
+      if (l.includes('commode')) return 85;
+      if (l.includes('kallax') && (l.includes('2×2') || l.includes('2x2'))) return 77;
+      if (l.includes('kallax') && (l.includes('3×3') || l.includes('3x3'))) return 112;
+      if (l.includes('etag') || l.includes('étag') || l.includes('biblio') || icon === '📚' || icon === '📙') return 150;
+      if (l.includes('bureau') || l.includes('gaming') || l.includes('table') || icon === '🖥️' || icon === '🍽️') return 75;
+      if (l.includes('clic') || l.includes('canap') || icon === '🛋️') return 82;
+      if (l.includes('lit') || icon === '🛏️') return 100;
+      if (l.includes('vasque') || l.includes('lavabo') || icon === '🚰') return 85;
+      if (l.includes('toilette') || l.includes('wc') || icon === '🚽') return 78;
+      return 80;
+    }
+
+    function addPreset(name, w, h, floor, color, icon = '', invId = '', height = null) {
       const item = {
         id: 'f_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         invId,
@@ -2226,6 +2254,7 @@
         icon,
         w,
         h,
+        height: height || getDefaultHeightCm(name, icon),
         x: floor === '3eme' ? 420 : 300,
         y: 440,
         rot: 0,
@@ -2277,8 +2306,9 @@
         btn.style.background = '#fff';
         btn.style.borderColor = item.color || '#f472b6';
         btn.style.paddingRight = '38px';
-        btn.innerHTML = `<strong>${item.icon || '📦'} ${item.name}</strong><small>${item.w} × ${item.h} cm (${item.floor === '3eme' ? '3e' : '4e'})</small>`;
-        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color, item.icon || '', item.id);
+        const h3d = item.height || getDefaultHeightCm(item.name, item.icon);
+        btn.innerHTML = `<strong>${item.icon || '📦'} ${item.name}</strong><small>${item.w}×${item.h} • H ${h3d} cm (${item.floor === '3eme' ? '3e' : '4e'})</small>`;
+        btn.onclick = () => addPreset(item.name, item.w, item.h, item.floor, item.color, item.icon || '', item.id, h3d);
 
         const actions = document.createElement('div');
         actions.className = 'inv-actions';
@@ -2318,13 +2348,14 @@
       }
     }
 
-    function addToInventory(name, w, h, floor, color, icon = '📦') {
+    function addToInventory(name, w, h, floor, color, icon = '📦', height = null) {
       const newItem = {
         id: 'inv_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
         name,
         icon,
         w,
         h,
+        height: height || getDefaultHeightCm(name, icon),
         floor,
         color
       };
@@ -2458,6 +2489,7 @@
       document.getElementById('inv-edit-name').value = item.name || '';
       document.getElementById('inv-edit-w').value = item.w || 100;
       document.getElementById('inv-edit-h').value = item.h || 60;
+      document.getElementById('inv-edit-height').value = item.height || getDefaultHeightCm(item.name, item.icon);
       document.getElementById('inv-edit-color').value = item.color || '#fde68a';
       document.getElementById('inv-edit-icon').value = item.icon || '';
       renderPalettePicker('inv-edit-palette', item.color || '#fde68a', (hex) => {
@@ -2481,12 +2513,14 @@
       const newName = document.getElementById('inv-edit-name').value.trim() || item.name;
       const newW = parseInt(document.getElementById('inv-edit-w').value, 10) || item.w;
       const newH = parseInt(document.getElementById('inv-edit-h').value, 10) || item.h;
+      const newHeight = parseInt(document.getElementById('inv-edit-height').value, 10) || getDefaultHeightCm(newName, item.icon);
       const newColor = document.getElementById('inv-edit-color').value || item.color;
       const newIcon = document.getElementById('inv-edit-icon').value || '';
 
       item.name = newName;
       item.w = newW;
       item.h = newH;
+      item.height = newHeight;
       item.color = newColor;
       item.icon = newIcon;
       renderInventory(true);
@@ -2501,6 +2535,7 @@
           f.name = newName;
           f.icon = newIcon;
           f.color = newColor;
+          f.height = newHeight;
           updatedOnPlan++;
         }
       });
@@ -2528,7 +2563,7 @@
     function saveSelectedToInventory() {
       const item = furniture.find(f => f.id === selectedId);
       if (!item) return;
-      addToInventory(item.name, item.w, item.h, item.floor, item.color || '#fde68a', item.icon || '⭐');
+      addToInventory(item.name, item.w, item.h, item.floor, item.color || '#fde68a', item.icon || '⭐', item.height || getDefaultHeightCm(item.name, item.icon));
       showToast(`⭐ ${item.name} enregistré dans votre inventaire !`);
     }
 
@@ -2536,13 +2571,14 @@
       const name = document.getElementById('custom-name').value.trim() || 'Meuble';
       const w = parseInt(document.getElementById('custom-w').value, 10) || 100;
       const h = parseInt(document.getElementById('custom-h').value, 10) || 60;
+      const height = parseInt(document.getElementById('custom-height').value, 10) || getDefaultHeightCm(name);
       const floor = document.getElementById('custom-floor').value;
       const color = document.getElementById('custom-color').value || '#fde68a';
       const icon = document.getElementById('custom-icon').value || '';
       if (saveToInv) {
-        addToInventory(name, w, h, floor, color, icon || '⭐');
+        addToInventory(name, w, h, floor, color, icon || '⭐', height);
       }
-      addPreset(name, w, h, floor, color, icon);
+      addPreset(name, w, h, floor, color, icon, '', height);
       if (saveToInv) {
         showToast(`⭐ ${name} ajouté à l'inventaire et sur le plan !`);
       }
@@ -2572,6 +2608,7 @@
       document.getElementById('insp-name').value = item.name;
       document.getElementById('insp-w').value = item.w;
       document.getElementById('insp-h').value = item.h;
+      document.getElementById('insp-height').value = item.height || getDefaultHeightCm(item.name, item.icon);
       document.getElementById('insp-x').value = item.x;
       document.getElementById('insp-y').value = item.y;
       document.getElementById('insp-rot').value = item.rot || 0;
@@ -2593,6 +2630,7 @@
       item.name = document.getElementById('insp-name').value;
       item.w = parseInt(document.getElementById('insp-w').value, 10) || 40;
       item.h = parseInt(document.getElementById('insp-h').value, 10) || 40;
+      item.height = parseInt(document.getElementById('insp-height').value, 10) || getDefaultHeightCm(item.name, item.icon);
       item.x = parseInt(document.getElementById('insp-x').value, 10) || 0;
       item.y = parseInt(document.getElementById('insp-y').value, 10) || 0;
       item.rot = parseInt(document.getElementById('insp-rot').value, 10) || 0;
@@ -3319,6 +3357,6 @@
   </script>
 
   <!-- MOTEUR 3D INTERACTIF (THREE.JS) -->
-  <script type="module" src="./viewer3d.js?v=4"></script>
+  <script type="module" src="./viewer3d.js?v=5"></script>
 </body>
 </html>
