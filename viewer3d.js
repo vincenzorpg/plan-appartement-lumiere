@@ -271,6 +271,22 @@ function buildStairs(group, x0, y0, wCm, dCm, isUpperFloor = false) {
   group.add(g);
 }
 
+// Linteau au-dessus d'une porte (2.08m -> 2.48m, masqué en mode murs bas)
+function addDoorLintel(group, x1, y1, x2, y2, thicknessCm = 8, isExterior = false) {
+  const dx = (x2 - x1) * SCALE;
+  const dz = (y2 - y1) * SCALE;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.05) return;
+  const lintelH = 0.40;
+  const geo = new THREE.BoxGeometry(len, lintelH, thicknessCm * SCALE);
+  const mesh = new THREE.Mesh(geo, isExterior ? getMaterials().wallOuter : getMaterials().wall);
+  mesh.position.set(px((x1 + x2) / 2), 2.08 + lintelH / 2, pz((y1 + y2) / 2));
+  mesh.rotation.y = -Math.atan2(dz, dx);
+  mesh.userData.hideOnCut = true;
+  group.add(mesh);
+  wallMeshes.push(mesh);
+}
+
 // Radiateur mural blanc réaliste entre (x1,y1) et (x2,y2) en cm
 function addRadiator(group, x1, y1, x2, y2, heightM = 0.62, yBottom = 0.16) {
   const m = getMaterials();
@@ -358,6 +374,12 @@ function buildFloor3() {
   addWallSegment(g, 254, 355, 287, 355, 8);
   addWallSegment(g, 287, 355, 287, 570, 8);
   addWallSegment(g, 380, 193, 676, 193, 8);
+
+  // Linteaux de portes 3e étage (Entrée, Salle d'eau, Buanderie, Cuisine-Séjour)
+  addDoorLintel(g, 255, 0, 342, 0, 18, true);
+  addDoorLintel(g, 231, 114, 231, 188, 8);
+  addDoorLintel(g, 183, 355, 254, 355, 8);
+  addDoorLintel(g, 287, 570, 287, 650, 8);
 
   // Douche à l'italienne (Salle d'eau 3e : mur gauche, y=99..218, larg 85cm)
   const showerBase = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.04, 1.19), m.whiteCeramic);
@@ -499,10 +521,21 @@ function buildFloor4() {
   addWallSegment(inner, 203, 156, 222, 156, 8);
   addWallSegment(inner, 290, 156, 325, 156, 8);
   addWallSegment(inner, 393, 156, 414, 156, 8);
+  addWallSegment(inner, 106.5, 156, 106.5, 168, 8);
+  addWallSegment(inner, 106.5, 236, 106.5, 254, 8);
   addWallSegment(inner, 0, 254, 140, 254, 8);
   addWallSegment(inner, 215, 254, 382, 254, 8);
   addWallSegment(inner, 457, 254, 476, 254, 8);
   addWallSegment(inner, 548, 254, 676, 254, 8);
+
+  // Linteaux de portes 4e étage (SDB, Débarras, WC, Cellier, Chambres 3/2/1)
+  addDoorLintel(inner, 135, 156, 203, 156, 8);
+  addDoorLintel(inner, 222, 156, 290, 156, 8);
+  addDoorLintel(inner, 325, 156, 393, 156, 8);
+  addDoorLintel(inner, 106.5, 168, 106.5, 236, 8);
+  addDoorLintel(inner, 140, 254, 215, 254, 8);
+  addDoorLintel(inner, 382, 254, 457, 254, 8);
+  addDoorLintel(inner, 476, 254, 548, 254, 8);
 
   // Cloisons des 3 Chambres (avec les 2 pans obliques de la Chambre 2 !)
   addWallSegment(inner, 226, 254, 226, 573, 8);
