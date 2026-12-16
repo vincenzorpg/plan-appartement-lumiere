@@ -100,17 +100,21 @@ function getMaterials() {
   mats = {
     parquet: new THREE.MeshStandardMaterial({ map: makeParquetTexture(), roughness: 0.65, metalness: 0.05 }),
     tile: new THREE.MeshStandardMaterial({ map: makeTileTexture('#dcd8d2', '#b8b1a8', 2.4), roughness: 0.55, metalness: 0.05 }),
-    balcony: new THREE.MeshStandardMaterial({ map: makeTileTexture('#c4c6c5', '#8c9092', 2.2), roughness: 0.85, metalness: 0.05 }),
-    wall: new THREE.MeshStandardMaterial({ color: 0xf2efe9, roughness: 0.85 }),
+    balcony: new THREE.MeshStandardMaterial({ map: makeTileTexture('#d4c6b2', '#a99c89', 2.2), roughness: 0.85, metalness: 0.05 }),
+    wall: new THREE.MeshStandardMaterial({ color: 0xf4f2ee, roughness: 0.85 }),
     wallOuter: new THREE.MeshStandardMaterial({ color: 0xe2ddd5, roughness: 0.9 }),
-    woodFrame: new THREE.MeshStandardMaterial({ color: 0x8f5d34, roughness: 0.55 }),
+    wallTile: new THREE.MeshStandardMaterial({ map: makeTileTexture('#d2c3b5', '#bcae9f', 2.0), roughness: 0.45, metalness: 0.05 }),
+    woodFrame: new THREE.MeshStandardMaterial({ color: 0x9b6536, roughness: 0.52 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.34, roughness: 0.1, metalness: 0.1 }),
-    railing: new THREE.MeshStandardMaterial({ color: 0x9c9282, roughness: 0.5, metalness: 0.35 }),
-    closetWhite: new THREE.MeshStandardMaterial({ color: 0xecebe8, roughness: 0.6 }),
+    railing: new THREE.MeshStandardMaterial({ color: 0xe4dfd7, roughness: 0.45, metalness: 0.25 }),
+    closetWhite: new THREE.MeshStandardMaterial({ color: 0xf1f0ed, roughness: 0.55 }),
+    seamLine: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 }),
     woodCounter: new THREE.MeshStandardMaterial({ color: 0xa27656, roughness: 0.5 }),
     woodStairs: new THREE.MeshStandardMaterial({ color: 0xc9a87c, roughness: 0.6 }),
     sandBeige: new THREE.MeshStandardMaterial({ color: 0xc5b8a8, roughness: 0.6 }),
     whiteCeramic: new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.2, metalness: 0.05 }),
+    radiator: new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.2 }),
+    mirror: new THREE.MeshStandardMaterial({ color: 0xdbeafe, roughness: 0.08, metalness: 0.85 }),
     chrome: new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.2, metalness: 0.85 }),
     darkMetal: new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.4, metalness: 0.4 }),
     slabUnder: new THREE.MeshStandardMaterial({ color: 0xd6d3cd, roughness: 0.9 })
@@ -254,11 +258,64 @@ function buildStairs(group, x0, y0, wCm, dCm, isUpperFloor = false) {
   land.position.set(px(x0 + wCm - 44), isUpperFloor ? -0.04 : landH / 2, pz(y0 + dCm / 2));
   g.add(land);
 
-  // Limon central
-  const wallMid = new THREE.Mesh(new THREE.BoxGeometry(2.05, isUpperFloor ? 0.95 : 1.5, 0.07), m.wall);
-  wallMid.position.set(px(x0 + 103), isUpperFloor ? 0.47 : 0.75, pz(y0 + 95));
+  // Limon central + main courante chêne sur le muret du 4e (fidèle aux photos)
+  const wallMid = new THREE.Mesh(new THREE.BoxGeometry(2.05, isUpperFloor ? 0.96 : 1.5, 0.07), m.wall);
+  wallMid.position.set(px(x0 + 103), isUpperFloor ? 0.48 : 0.75, pz(y0 + 95));
   g.add(wallMid);
+  if (isUpperFloor) {
+    const capRail = new THREE.Mesh(new THREE.BoxGeometry(2.08, 0.05, 0.10), m.woodStairs);
+    capRail.position.set(px(x0 + 103), 0.985, pz(y0 + 95));
+    g.add(capRail);
+  }
 
+  group.add(g);
+}
+
+// Radiateur mural blanc réaliste entre (x1,y1) et (x2,y2) en cm
+function addRadiator(group, x1, y1, x2, y2, heightM = 0.62, yBottom = 0.16) {
+  const m = getMaterials();
+  const dx = (x2 - x1) * SCALE;
+  const dz = (y2 - y1) * SCALE;
+  const len = Math.hypot(dx, dz);
+  if (len < 0.1) return;
+  const rad = new THREE.Mesh(new THREE.BoxGeometry(len, heightM, 0.085), m.radiator);
+  rad.position.set(px((x1 + x2) / 2), yBottom + heightM / 2, pz((y1 + y2) / 2));
+  rad.rotation.y = -Math.atan2(dz, dx);
+  rad.castShadow = true;
+  group.add(rad);
+}
+
+// Détails de façade de placard intégré (joints de portes + petits boutons chromés)
+function addClosetFrontDetails(group, cxCm, cyCm, widthCm, depthCm, facing = 'S', doors = 2, heightM = 2.35) {
+  const m = getMaterials();
+  const g = new THREE.Group();
+  const w = widthCm * SCALE;
+  const d = depthCm * SCALE;
+  g.position.set(px(cxCm), 0, pz(cyCm));
+  if (facing === 'E') g.rotation.y = Math.PI / 2;
+  else if (facing === 'W') g.rotation.y = -Math.PI / 2;
+  else if (facing === 'N') g.rotation.y = Math.PI;
+
+  const faceZ = d / 2 + 0.006;
+  for (let i = 1; i < doors; i++) {
+    const sx = -w / 2 + (w * i) / doors;
+    const seam = new THREE.Mesh(new THREE.BoxGeometry(0.008, heightM - 0.04, 0.008), m.seamLine);
+    seam.position.set(sx, heightM / 2, faceZ);
+    seam.userData.fullHeight = heightM - 0.04;
+    seam.userData.isCuttableWall = true;
+    g.add(seam);
+    wallMeshes.push(seam);
+  }
+  for (let i = 0; i < doors; i++) {
+    const isLeftLeaf = i % 2 === 0;
+    const doorW = w / doors;
+    const doorCenter = -w / 2 + doorW * (i + 0.5);
+    const knobX = doorCenter + (isLeftLeaf ? doorW * 0.36 : -doorW * 0.36);
+    const knob = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.022, 10), m.chrome);
+    knob.rotation.x = Math.PI / 2;
+    knob.position.set(knobX, 1.05, faceZ + 0.01);
+    g.add(knob);
+  }
   group.add(g);
 }
 
@@ -310,30 +367,60 @@ function buildFloor3() {
   showerGlass.position.set(px(85), 1.0, pz(138));
   g.add(showerGlass);
 
-  // Cuisine en L (caissons blancs mats + plan de travail chêne chaud + plaque noire + évier inox)
-  const cab1 = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.86, 3.60), m.closetWhite);
-  cab1.position.set(px(29), 0.43, pz(539));
-  cab1.castShadow = true;
-  g.add(cab1);
-  const top1 = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.04, 3.62), m.woodCounter);
-  top1.position.set(px(30), 0.88, pz(539));
+  // Cuisine en L fidèle aux photos (mur Ouest : niche frigo Sud + four/plaque + tiroirs + évier + 4 meubles hauts ; retour Nord ouvert pour LV)
+  // Crédence faïence grège chaleureuse
+  const bsWest = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.58, 2.94), m.wallTile);
+  bsWest.position.set(px(1.5), 1.19, pz(505));
+  g.add(bsWest);
+  const bsNorth = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.58, 0.02), m.wallTile);
+  bsNorth.position.set(px(87.5), 1.19, pz(360));
+  g.add(bsNorth);
+
+  // Plan de travail bois chêne chaud en L (s'arrête à y=652 pour laisser ~69 cm d'emplacement frigo côté fenêtre)
+  const top1 = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.04, 2.94), m.woodCounter);
+  top1.position.set(px(30), 0.88, pz(505));
+  top1.castShadow = true;
   g.add(top1);
-
-  const cab2 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.86, 0.58), m.closetWhite);
-  cab2.position.set(px(117.5), 0.43, pz(388));
-  cab2.castShadow = true;
-  g.add(cab2);
-  const top2 = new THREE.Mesh(new THREE.BoxGeometry(1.17, 0.04, 0.60), m.woodCounter);
+  const top2 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.04, 0.60), m.woodCounter);
   top2.position.set(px(117.5), 0.88, pz(388));
+  top2.castShadow = true;
   g.add(top2);
+  // Joue d'extrémité du retour Nord (espace libre dessous pour lave-vaisselle)
+  const returnLeg = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.86, 0.58), m.closetWhite);
+  returnLeg.position.set(px(173), 0.43, pz(388));
+  g.add(returnLeg);
 
-  // Plaque vitrocéramique noire + évier inox
+  // Caissons bas blancs mats sur le mur Ouest (sous-évier + bloc tiroirs ; niche ouverte sous la plaque pour four)
+  const cabSink = new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.86, 1.72), m.closetWhite);
+  cabSink.position.set(px(28.5), 0.43, pz(504));
+  cabSink.castShadow = true;
+  g.add(cabSink);
+  const cabOvenSide = new THREE.Mesh(new THREE.BoxGeometry(0.57, 0.86, 0.04), m.closetWhite);
+  cabOvenSide.position.set(px(28.5), 0.43, pz(650));
+  g.add(cabOvenSide);
+
+  // 4 meubles hauts blancs mats suspendus (mur Ouest, fidèle à cuisine.jpeg)
+  const upperCabs = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.72, 2.34), m.closetWhite);
+  upperCabs.position.set(px(17), 1.84, pz(535));
+  upperCabs.castShadow = true;
+  upperCabs.userData.hideOnCut = true;
+  g.add(upperCabs);
+  wallMeshes.push(upperCabs);
+
+  // Plaque induction noire 4 feux (côté Sud du plan, au-dessus de la niche four)
   const cooktop = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.015, 0.58), m.darkMetal);
-  cooktop.position.set(px(30), 0.908, pz(482));
+  cooktop.position.set(px(30), 0.908, pz(618));
   g.add(cooktop);
-  const sink = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.015, 0.42), m.chrome);
-  sink.position.set(px(105), 0.908, pz(388));
+  // Évier inox + égouttoir + mitigeur chromé (sur le mur Ouest, au centre)
+  const sink = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.015, 0.86), m.chrome);
+  sink.position.set(px(30), 0.908, pz(475));
   g.add(sink);
+  const faucet = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.018, 0.24, 10), m.chrome);
+  faucet.position.set(px(12), 1.02, pz(488));
+  g.add(faucet);
+
+  // Radiateur blanc cuisine (mur Est à côté de la porte buanderie, fidèle à vue_depuis buanderie.jpeg)
+  addRadiator(g, 281, 368, 281, 448);
 
   // Placards intégrés blancs mats (Grand placard Séjour 264×75 cm + placard sous escalier)
   const grandPlacard = new THREE.Mesh(new THREE.BoxGeometry(2.64, 2.35, 0.74), m.closetWhite);
@@ -343,6 +430,7 @@ function buildFloor3() {
   grandPlacard.userData.isCuttableWall = true;
   g.add(grandPlacard);
   wallMeshes.push(grandPlacard);
+  addClosetFrontDetails(g, 544, 230, 264, 74, 'S', 4, 2.35);
 
   const petitPlacard = new THREE.Mesh(new THREE.BoxGeometry(0.32, 2.35, 0.74), m.closetWhite);
   petitPlacard.position.set(px(396), 1.175, pz(230));
@@ -417,22 +505,57 @@ function buildFloor4() {
   addWallSegment(inner, 469, 254, 469, 573, 8);
   addWallSegment(inner, 469, 573, 403, 715, 8);
 
-  // Baignoire 171×70 cm sur tout le mur haut SDB (faïence sable-grège + cuve blanche)
-  const tubOuter = new THREE.Mesh(new THREE.BoxGeometry(1.71, 0.56, 0.70), m.sandBeige);
+  // Baignoire 171×70 cm sur tout le mur haut SDB (faïence beige chaleureuse + cuve blanche + pare-baignoire vitré)
+  const tubOuter = new THREE.Mesh(new THREE.BoxGeometry(1.71, 0.56, 0.70), m.wallTile);
   tubOuter.position.set(px(122.5), 0.28, pz(35));
   tubOuter.castShadow = true;
   inner.add(tubOuter);
   const tubInner = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.08, 0.54), m.whiteCeramic);
   tubInner.position.set(px(122.5), 0.54, pz(35));
   inner.add(tubInner);
+  // Pare-baignoire en verre + montant chromé côté gauche (fidèle à salle de bains 4ème.jpeg)
+  const tubGlass = new THREE.Mesh(new THREE.BoxGeometry(0.84, 1.40, 0.018), m.glass);
+  tubGlass.position.set(px(80), 1.26, pz(69));
+  inner.add(tubGlass);
+  const tubChromeBar = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 1.42, 10), m.chrome);
+  tubChromeBar.position.set(px(39), 1.26, pz(69));
+  inner.add(tubChromeBar);
+  // Miroir mural + barre LED au-dessus de l'emplacement vasque (mur gauche)
+  const sdbMirror = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.92, 0.60), m.mirror);
+  sdbMirror.position.set(px(38), 1.54, pz(110));
+  sdbMirror.userData.hideOnCut = true;
+  inner.add(sdbMirror);
+  wallMeshes.push(sdbMirror);
+  const sdbLed = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.03, 0.36), m.chrome);
+  sdbLed.position.set(px(40), 2.04, pz(110));
+  sdbLed.userData.hideOnCut = true;
+  inner.add(sdbLed);
+  wallMeshes.push(sdbLed);
+  // Sèche-serviettes mural droit
+  addRadiator(inner, 206, 86, 206, 134, 1.10, 0.75);
 
-  // Placards intégrés blancs mats (Ch.3 haut-gauche + Ch.1 125×67 cm)
+  // WC 4e étage : cuvette blanche au fond + lave-mains blanc sur le mur droit (fidèle à toilettes 4ème.jpeg)
+  const wcTank = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.78, 0.16), m.whiteCeramic);
+  wcTank.position.set(px(344), 0.39, pz(14));
+  inner.add(wcTank);
+  const wcBowl = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.40, 14), m.whiteCeramic);
+  wcBowl.position.set(px(344), 0.20, pz(34));
+  inner.add(wcBowl);
+  const handSink = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.12, 0.42), m.whiteCeramic);
+  handSink.position.set(px(398), 0.82, pz(88));
+  inner.add(handSink);
+  const handSinkSplash = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.24, 0.44), m.wallTile);
+  handSinkSplash.position.set(px(409), 1.00, pz(88));
+  inner.add(handSinkSplash);
+
+  // Placards intégrés blancs mats (Ch.3 haut-gauche + Ch.1 125×67 cm) avec portes & poignées
   const placCh3 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.35, 1.05), m.closetWhite);
   placCh3.position.set(px(80), 1.175, pz(310));
   placCh3.userData.fullHeight = 2.35;
   placCh3.userData.isCuttableWall = true;
   inner.add(placCh3);
   wallMeshes.push(placCh3);
+  addClosetFrontDetails(inner, 80, 310, 105, 68, 'E', 2, 2.35);
 
   const placCh1 = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.35, 0.67), m.closetWhite);
   placCh1.position.set(px(613.5), 1.175, pz(291.5));
@@ -440,6 +563,12 @@ function buildFloor4() {
   placCh1.userData.isCuttableWall = true;
   inner.add(placCh1);
   wallMeshes.push(placCh1);
+  addClosetFrontDetails(inner, 613.5, 291.5, 125, 67, 'S', 3, 2.35);
+
+  // Radiateurs blancs des 3 chambres (positions exactes vérifiées sur les photos)
+  addRadiator(inner, 219, 340, 219, 405);
+  addRadiator(inner, 238, 585, 268, 670);
+  addRadiator(inner, 476, 340, 476, 405);
 
   // Escalier arrivée 4e
   buildStairs(inner, 418, 65, 258, 186, true);
@@ -844,6 +973,10 @@ function animate3D() {
 
 function applyWallCutHeight() {
   wallMeshes.forEach(mesh => {
+    if (mesh.userData.hideOnCut) {
+      mesh.visible = !wallCutMode;
+      return;
+    }
     const fullH = mesh.userData.fullHeight || 2.48;
     if (wallCutMode) {
       const cutH = Math.min(fullH, 1.32);
