@@ -439,9 +439,14 @@ function buildFloor3() {
   g.add(petitPlacard);
   wallMeshes.push(petitPlacard);
 
-  const sousEscPlacard = new THREE.Mesh(new THREE.BoxGeometry(1.60, 1.55, 0.90), m.closetWhite);
-  sousEscPlacard.position.set(px(460), 0.775, pz(146));
+  const sousEscPlacard = new THREE.Mesh(new THREE.BoxGeometry(1.61, 2.35, 0.97), m.closetWhite);
+  sousEscPlacard.position.set(px(460.5), 1.175, pz(144.5));
+  sousEscPlacard.castShadow = true;
+  sousEscPlacard.userData.fullHeight = 2.35;
+  sousEscPlacard.userData.isCuttableWall = true;
   g.add(sousEscPlacard);
+  wallMeshes.push(sousEscPlacard);
+  addClosetFrontDetails(g, 460.5, 144.5, 97, 161, 'W', 2, 2.35);
 
   // Escalier
   buildStairs(g, 380, 0, 296, 193, false);
@@ -548,14 +553,15 @@ function buildFloor4() {
   handSinkSplash.position.set(px(409), 1.00, pz(88));
   inner.add(handSinkSplash);
 
-  // Placards intégrés blancs mats (Ch.3 haut-gauche + Ch.1 125×67 cm) avec portes & poignées
-  const placCh3 = new THREE.Mesh(new THREE.BoxGeometry(0.68, 2.35, 1.05), m.closetWhite);
-  placCh3.position.set(px(80), 1.175, pz(310));
+  // Placards intégrés blancs mats (Ch.3 haut-gauche collé au mur Ouest + gaine, et Ch.1 125×67 cm) avec portes & poignées
+  const placCh3 = new THREE.Mesh(new THREE.BoxGeometry(1.15, 2.35, 1.12), m.closetWhite);
+  placCh3.position.set(px(57.5), 1.175, pz(310));
+  placCh3.castShadow = true;
   placCh3.userData.fullHeight = 2.35;
   placCh3.userData.isCuttableWall = true;
   inner.add(placCh3);
   wallMeshes.push(placCh3);
-  addClosetFrontDetails(inner, 80, 310, 105, 68, 'E', 2, 2.35);
+  addClosetFrontDetails(inner, 57.5, 310, 112, 115, 'E', 2, 2.35);
 
   const placCh1 = new THREE.Mesh(new THREE.BoxGeometry(1.25, 2.35, 0.67), m.closetWhite);
   placCh1.position.set(px(613.5), 1.175, pz(291.5));

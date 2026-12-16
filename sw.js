@@ -1,4 +1,4 @@
-const CACHE_NAME = 'duplex-lumiere-v6';
+const CACHE_NAME = 'duplex-lumiere-v7';
 const ASSETS = [
   './',
   './index.html',
